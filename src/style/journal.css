@@ -1,0 +1,891 @@
+/* ===========================================================
+   journal.css —— 手帳装饰层
+   ---------------------------------------------------------------
+   这一层只做一件事：把"网页卡片"变成"纸上贴的东西"。
+
+   为什么单独一个文件、而且几乎不碰组件结构：
+   站点原有的 8 个 CSS 文件已经把布局、间距、响应式都调好了，
+   在里面插装饰等于在承重墙上开洞。这里全部用伪元素（::before / ::after）
+   和绝对定位挂上去，**不改任何一行的盒模型**。
+   哪天不想要手帳风了，把 main.ts 里这一行 import 删掉即可。
+
+   ---------------------------------------------------------------
+   四个母题
+   ---------------------------------------------------------------
+   1. 和纸胶带 —— 半透明 + 斜纹，贴在卡片上沿，故意贴歪一点
+   2. 便利贴  —— 淡色块 + 轻微旋转 + 一点点翘边阴影
+   3. 拍立得  —— 白框 + 下方留白，照片像夹在手帳里的
+   4. 缝线    —— 虚线边框，代替"系统面板"那种实线
+
+   全部颜色走 tokens.css。加新母题时不要写死颜色。
+   =========================================================== */
+
+/* ---------------------------------------------------------------
+   0. 便利贴的公共底子
+   纸不是平的：右下角压一点暖影、左上角提一点亮，
+   就会从"一个色块"变成"一张翘起来的纸"。
+   --------------------------------------------------------------- */
+
+.journal-note {
+  position: relative;
+  background: var(--note-bg, var(--paper-2));
+  border: 0;
+  border-radius: var(--radius-2);
+  box-shadow:
+    0 1px 1px var(--shade-1),
+    0 6px 16px var(--shade-2);
+}
+
+/* 翘边：右下角折一下。用一层渐变假装纸被掀起 */
+.journal-note::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 0 0 var(--radius-2) 0;
+  background: linear-gradient(
+    135deg,
+    transparent 0 48%,
+    var(--shade-1) 50%,
+    var(--note-fold, var(--paper-3)) 100%
+  );
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* 斜纹是胶带的识别特征 —— 没有斜纹就只是一块半透明矩形。
+   条纹用白色写死是有意的：它模拟的是胶带本身的织纹反光，
+   属于"材质色"而不是主题色，两套主题下都该是白的。 */
+
+.journal-tape::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 22px;
+  width: 84px;
+  height: 24px;
+  background-color: var(--tape-a);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.45) 0 5px,
+    transparent 5px 11px
+  );
+  border-radius: 1px;
+  box-shadow: 0 2px 5px var(--sticker-shadow);
+  /* 贴歪一点。正正方方地贴上去就不像手贴的了 */
+  transform: rotate(-2.6deg);
+  transform-origin: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 第二段胶带用另一个色，贴另一头 */
+.journal-tape--double::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  right: 26px;
+  width: 68px;
+  height: 22px;
+  background-color: var(--tape-b);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.4) 0 5px,
+    transparent 5px 11px
+  );
+  border-radius: 1px;
+  box-shadow: 0 2px 5px var(--sticker-shadow);
+  transform: rotate(3.4deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ---------------------------------------------------------------
+   2. 拍立得
+   白框 + 底部留白。底部那块留白就是用来写字的，
+   所以下面配一条手写体的说明。
+   --------------------------------------------------------------- */
+
+.journal-polaroid {
+  position: relative;
+  background: var(--paper-2);
+  padding: 10px 10px 34px;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 2px var(--shade-1),
+    0 10px 24px var(--shade-2);
+}
+
+/* 画面本身：盖住圆角，看起来才像"照片贴在卡纸上" */
+.journal-polaroid > img,
+.journal-polaroid > .journal-polaroid__frame {
+  display: block;
+  width: 100%;
+  border-radius: 1px;
+}
+
+/* 底部手写说明 */
+.journal-polaroid__caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 9px;
+  font-family: var(--font-hand);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------------------------------------------------------------
+   3. 缝线
+   虚线代替实线边框。dashed 比 solid 更像"装订"，也更软。
+   --------------------------------------------------------------- */
+
+.journal-stitch {
+  border: 1px dashed var(--stitch);
+  border-radius: var(--radius-2);
+}
+
+/* 四角缝线：只在四个角画短线，比整圈虚线更克制 */
+.journal-stitch-corners {
+  position: relative;
+}
+.journal-stitch-corners::before,
+.journal-stitch-corners::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--stitch);
+  pointer-events: none;
+}
+.journal-stitch-corners::before {
+  top: 6px;
+  left: 6px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: var(--radius-1);
+}
+.journal-stitch-corners::after {
+  right: 6px;
+  bottom: 6px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: var(--radius-1);
+}
+
+/* ---------------------------------------------------------------
+   4. 手写批注
+   日期、来源、小标签换手写体。正文一律不动 ——
+   手写体读长文很累，只能在"批注"这个层级用。
+   --------------------------------------------------------------- */
+
+.journal-hand {
+  font-family: var(--font-hand);
+  letter-spacing: 0.02em;
+}
+
+/* ---------------------------------------------------------------
+   5. 横线纸 / 方格纸
+   给长文区域用。线要极淡，它只是让"这是一张纸"成立，
+   一旦看得清就会和正文抢注意力。
+   --------------------------------------------------------------- */
+
+.journal-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--lh-base) * 1em - 1px),
+    var(--notebook-line) calc(var(--lh-base) * 1em - 1px) calc(var(--lh-base) * 1em)
+  );
+}
+
+.journal-grid {
+  background-image:
+    repeating-linear-gradient(to right, var(--notebook-line) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(to bottom, var(--notebook-line) 0 1px, transparent 1px 22px);
+}
+
+/* ---------------------------------------------------------------
+   6. 贴到已有组件上
+   --------------------------------------------------------------- */
+
+/* --- 今日的一句：一张贴在页面上的便签，压两段胶带 --- */
+.home__quote {
+  position: relative;
+}
+.home__quote::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 26px;
+  width: 88px;
+  height: 24px;
+  background-color: var(--tape-a);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.45) 0 5px,
+    transparent 5px 11px
+  );
+  border-radius: 1px;
+  box-shadow: 0 2px 5px var(--sticker-shadow);
+  transform: rotate(-2.6deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 句子本身用手写体——这是全站最该"像手写"的一处 */
+.home__quote-text {
+  font-family: var(--font-hand);
+  letter-spacing: 0.03em;
+}
+.home__quote-source {
+  font-family: var(--font-hand);
+}
+
+/* --- 小屋的房间卡：六张便利贴，颜色错开，各自歪一点 --- */
+.home__room {
+  position: relative;
+  overflow: visible;
+}
+.home__room:nth-child(6n + 1) {
+  --note-bg: var(--tape-a);
+  transform: rotate(-0.5deg);
+}
+.home__room:nth-child(6n + 2) {
+  --note-bg: var(--tape-b);
+  transform: rotate(0.45deg);
+}
+.home__room:nth-child(6n + 3) {
+  --note-bg: var(--tape-c);
+  transform: rotate(-0.35deg);
+}
+.home__room:nth-child(6n + 4) {
+  --note-bg: var(--sky-soft);
+  transform: rotate(0.6deg);
+}
+.home__room:nth-child(6n + 5) {
+  --note-bg: var(--seal-soft);
+  transform: rotate(-0.55deg);
+}
+.home__room:nth-child(6n) {
+  --note-bg: var(--sky-soft);
+  transform: rotate(0.4deg);
+}
+
+/* --- 作品/美术作品：拍立得 --- */
+.art__piece {
+  position: relative;
+}
+
+/* --- 相册封面 --- */
+.album__cover {
+  position: relative;
+}
+
+/* --- 留言板的一条：便利贴 --- */
+.message {
+  position: relative;
+}
+.message:nth-child(3n + 1) {
+  --note-bg: var(--tape-a);
+}
+.message:nth-child(3n + 2) {
+  --note-bg: var(--tape-b);
+}
+.message:nth-child(3n) {
+  --note-bg: var(--tape-c);
+}
+.message {
+  border-radius: var(--radius-2);
+}
+
+/* --- 友链卡：贴上去 --- */
+.friend {
+  position: relative;
+}
+
+/* --- 小节标题：前面加一条手写下来的下划线 --- */
+.home__section-label,
+.page__section-label {
+  font-family: var(--font-hand);
+  letter-spacing: 0.06em;
+}
+
+/* --- 统计数字与日期：手写体 --- */
+.home__stats,
+.article__meta,
+.message__head,
+.fact__k {
+  font-family: var(--font-hand);
+}
+
+/* --- 空位占位符：让它像"还没贴上去"的一格 --- */
+.empty,
+.friend--slot {
+  border: 1px dashed var(--stitch);
+  border-radius: var(--radius-2);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 9px,
+    var(--seal-soft) 9px 10px
+  );
+}
+
+/* ---------------------------------------------------------------
+   7. 动效
+   只有一处：鼠标碰到便利贴时轻轻抬起来。
+   手帳是静态的东西，动效多了就不像纸了。
+   --------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .home__room,
+  .message,
+  .friend {
+    transition:
+      transform var(--t-base) var(--ease-spring),
+      box-shadow var(--t-base) var(--ease-out);
+  }
+
+  .home__room:hover,
+  .message:hover,
+  .friend:hover {
+    /* 抬起来的同时把歪的角度正回来一点，像用手拿起一张纸 */
+    transform: rotate(0deg) translateY(-4px) scale(1.015);
+    box-shadow:
+      0 2px 4px var(--shade-1),
+      0 14px 30px var(--shade-2);
+    z-index: 3;
+  }
+}
+
+/* 手机上不要歪：屏幕小，倾斜会让本来就不宽的内容更难读 */
+@media (max-width: 640px) {
+  .home__room:nth-child(n),
+  .message:nth-child(n) {
+    transform: none;
+  }
+}
+
+/* ===============================================================
+   8. 首页 Hero
+   ---------------------------------------------------------------
+   参考站首页"会动、会回应你"，妙妙屋首页原本是静止的排版。
+   这一节补三样东西，都在不引入任何素材的前提下：
+     · 终端打字副标题 —— 像有人在敲字
+     · Tag Rain        —— 慢慢飘落的标签片
+     · 身份卡          —— 头像从"一个圆"变成一张贴上去的卡
+   =============================================================== */
+
+/* --- 终端打字副标题 --- */
+
+.typing-host {
+  margin: var(--sp-4) 0 var(--sp-5);
+}
+
+.typing {
+  /* inline-flex 而不是 flex：打字内容很短，撑满整行会变成一条空荡荡的白条。
+     让它自己收着，像贴在页面上的一张便条。 */
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  max-width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-2);
+  background: var(--paper-2);
+  border: 1px dashed var(--stitch);
+  box-shadow: var(--shadow-1);
+  /* 左边的装订线：一道细边，让它像从本子上撕下来的一条 */
+  border-left: 3px solid var(--seal);
+}
+
+.typing__prefix {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--seal);
+  flex: none;
+  white-space: nowrap;
+}
+
+.typing__line {
+  min-width: 0;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.typing__text {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+  /* 打字过程中行宽会跳，撑一个最小高度避免下面的内容上下抖 */
+  min-height: 1.4em;
+}
+
+.typing__cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  background: var(--seal);
+  vertical-align: text-bottom;
+  animation: typing-blink 1.05s steps(2, start) infinite;
+}
+
+/* 静态模式（prefers-reduced-motion）下不闪 —— 闪烁对前庭敏感的人是困扰 */
+.typing__cursor--still {
+  animation: none;
+  opacity: 0.5;
+}
+
+@keyframes typing-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing__cursor {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* --- Tag Rain：慢慢飘下来的标签片 ---
+   放在 Hero 右侧的绝对定位层里。它**不接收鼠标事件**，
+   所以不会挡住任何按钮 —— 装饰层最忌讳的就是这个。 */
+
+/* 雨的容器是 .home（整页网格），不是 .home__head。
+   放在 head 里的话它最多只能铺满 72ch 那条正文栏，
+   根本到不了右边的空白区 —— 结果就是标签只能和简介挤在一起。
+   绝对定位的子元素不参与 grid 排布，所以不会影响任何一行布局。 */
+.home {
+  position: relative;
+}
+
+.hero-rain {
+  position: absolute;
+  /* 贴在右边真正的空白处：正文栏大约到 72ch 为止，右边这一条是空的 */
+  top: 0;
+  right: 0;
+  width: min(300px, 26%);
+  height: 540px;
+  overflow: hidden;
+  pointer-events: none;
+  /* 压到很淡：它是"背景里在下东西"，不是要人读的内容 */
+  opacity: 0.6;
+  z-index: 0;
+  /* 上下淡出，飘到边缘的标签不会硬生生被切断 */
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 76%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 76%, transparent);
+}
+
+/* 正文必须压在标签雨之上。
+   绝对定位的元素默认盖在普通流内容上面 —— 第一版就是因此把简介糊住了。 */
+.home__head > .owner,
+.home__head > .home__intro,
+.home__head > .quotes__tags {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-rain__tag {
+  position: absolute;
+  top: -12%;
+  font-family: var(--font-hand);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  color: var(--ink-2);
+  background: var(--tape-b);
+  box-shadow: 0 2px 6px var(--sticker-shadow);
+  animation: hero-tag-fall linear infinite;
+  opacity: 0;
+}
+
+/* 三种胶带色轮着来。全用一个色会显得是一批"系统生成的胶囊"，
+   轮着用才像随手贴上去的。 */
+.hero-rain__tag:nth-child(3n + 1) {
+  background: var(--tape-a);
+}
+.hero-rain__tag:nth-child(3n + 2) {
+  background: var(--tape-b);
+}
+.hero-rain__tag:nth-child(3n) {
+  background: var(--tape-c);
+}
+
+/* 每个标签的下落时长/延迟/水平漂移都由内联样式给，见 home.ts。
+   这里只定义"从上面飘下来、边飘边转"这件事本身。 */
+@keyframes hero-tag-fall {
+  0% {
+    transform: translateY(0) rotate(-6deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(260px) rotate(7deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rain {
+    display: none;
+  }
+}
+
+/* --- 身份卡：头像从"一个圆"变成一张贴上去的卡 --- */
+
+.owner {
+  position: relative;
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--radius-3);
+  background: var(--paper-2);
+  box-shadow:
+    0 1px 2px var(--shade-1),
+    0 10px 26px var(--shade-2);
+  /* 卡片是"贴"在纸上的，所以歪一点点 */
+  rotate: -0.35deg;
+}
+
+/* 右上角一段胶带，把它"粘"住 */
+.owner::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  right: 34px;
+  width: 76px;
+  height: 22px;
+  background-color: var(--tape-a);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.45) 0 5px,
+    transparent 5px 11px
+  );
+  border-radius: 1px;
+  box-shadow: 0 2px 5px var(--sticker-shadow);
+  transform: rotate(4.5deg);
+  pointer-events: none;
+}
+
+/* Hero 需要一个定位上下文来放 Tag Rain */
+.home__head {
+  position: relative;
+}
+
+/* 招呼语：全站第一行字。
+   单独一行、用手写体、底下压一道荧光笔 ——
+   手帳里最自然的强调方式就是"拿笔划过去"，而不是加粗或变色。 */
+.owner__hello {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: var(--fs-base);
+  line-height: 1.75;
+  color: var(--ink);
+  padding: 0 3px;
+  border-radius: 3px;
+  /* 只盖住下半行：整行盖满就像色块，不是划痕。
+     浓度用 22% 的签名色 —— 第一版用了 --seal-soft（12%），
+     压在字下面等于没画，截图里根本看不出来。 */
+  background: linear-gradient(
+    transparent 58%,
+    color-mix(in srgb, var(--seal) 22%, transparent) 58%
+  );
+  margin-bottom: var(--sp-1);
+}
+
+@media (max-width: 640px) {
+  .owner {
+    rotate: 0deg;
+    padding: var(--sp-3) var(--sp-4);
+  }
+  .hero-rain {
+    display: none;
+  }
+}
+
+/* ===============================================================
+   9. 文章列表：时间线归档
+   ---------------------------------------------------------------
+   一条竖轴 + 年份节点 + 每篇一个小点。
+
+   轴的位置和内容缩进必须是同一套坐标，否则圆点会差一两像素、
+   看起来像没对齐 —— 那种"差一点点"最伤质感。
+   所以这里只定义两个变量，所有位置都从它们算出来：
+
+     --rail-x       竖轴中心线，相对 .post-list 左边框
+     --rail-gutter  内容（文章卡）从哪儿开始
+
+   改任何一个，轴和点会一起跟着动。
+   =============================================================== */
+
+.post-list {
+  --rail-x: 9px;
+  --rail-gutter: 34px;
+  position: relative;
+  padding-left: var(--rail-gutter);
+}
+
+/* 竖轴：一条点线。
+   颜色用签名色的淡版，而不是 --stitch 那个灰 ——
+   0.24 的灰压在粉蓝纸面上几乎看不见，而时间线是**结构**不是点缀，
+   看不见就等于没画。玫瑰色同透明度下要显眼得多，也更像手账里划的一笔。 */
+.post-list::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--rail-x) - 0.75px);
+  top: 6px;
+  bottom: 6px;
+  border-left: 1.5px dashed var(--seal-line);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* --- 年份节点 --- */
+
+.post-list__year {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0 var(--sp-2);
+}
+
+.post-list__year:first-child {
+  margin-top: 0;
+}
+
+/* 轴上的那颗珠。和圆点用同一个 --rail-x 推位置 */
+.post-list__year::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--rail-x) - 6px - var(--rail-gutter));
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--seal);
+  /* 一圈纸色描边，把竖轴从珠子下面"断开"，
+     看起来才是串在轴上，而不是压在轴上 */
+  box-shadow: 0 0 0 3px var(--paper-2);
+}
+
+.post-list__year-num {
+  font-family: var(--font-hand);
+  font-size: var(--fs-xl);
+  letter-spacing: 0.1em;
+  color: var(--seal);
+}
+
+.post-list__year-line {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* --- 每篇文章在轴上的小点 --- */
+
+.post-item {
+  position: relative;
+}
+
+.post-item::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--rail-x) - 4px - var(--rail-gutter));
+  /* 对齐标题那一行的视觉中线。卡片分上下两块，
+     用整块的中线会落在摘要上面，看着偏下。 */
+  top: calc(var(--sp-5) + 0.7em);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--paper-2);
+  border: 1.5px solid var(--seal-line);
+  transition:
+    background var(--t-base) var(--ease-out),
+    border-color var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-spring);
+  pointer-events: none;
+}
+
+.post-item:hover::before {
+  background: var(--seal);
+  border-color: var(--seal);
+  transform: scale(1.35);
+}
+
+/* 窄屏：内容本来就挤，缩进收一半，轴跟着往左挪 */
+@media (max-width: 640px) {
+  .post-list {
+    --rail-x: 5px;
+    --rail-gutter: 22px;
+  }
+  .post-list__year-num {
+    font-size: var(--fs-lg);
+  }
+}
+
+/* ===============================================================
+   10. 文章详情：一页贴上去的手帳
+   ---------------------------------------------------------------
+   全站最高的页面，也是访客停留最久的地方。
+   手帳这一套在这里不是装饰，是**真的服务于阅读**：
+
+     · 整篇文章变成"一张贴在页面上的纸"（有胶带、有投影）
+     · 日期行做成登记线
+     · 小节标题用手写体 + 一小段笔划
+     · 引言做成一张便签
+     · 卡片底层铺极淡的方格，让它一眼是"纸"而不是"一块白"
+
+   页面的阅读结构一行没动 —— 全部是背景、边框和伪元素。
+   =============================================================== */
+
+.article {
+  position: relative;
+  max-width: 72ch;
+  padding: var(--sp-7) var(--sp-6) var(--sp-6);
+  border-radius: var(--radius-3);
+  background-color: var(--paper-2);
+  /* 方格纸。线要极淡 —— 它只负责让"这是一页纸"成立，
+     一旦看得清就会和正文抢注意力，长文里尤其累。
+     这里再兑掉一半：--notebook-line 本身是给"横线纸"那种整片纹理调的，
+     铺满一整张 A4 大小的卡片时会偏重。 */
+  background-image:
+    repeating-linear-gradient(
+        to right,
+        color-mix(in srgb, var(--notebook-line) 52%, transparent) 0 1px,
+        transparent 1px 24px
+      ),
+    repeating-linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--notebook-line) 52%, transparent) 0 1px,
+        transparent 1px 24px
+      );
+  background-position: var(--sp-6) var(--sp-7);
+  box-shadow:
+    0 1px 2px var(--shade-1),
+    0 14px 36px var(--shade-2);
+}
+
+/* 顶部两段胶带，把它"粘"在页面上 */
+.article::before,
+.article::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 96px;
+  height: 26px;
+  border-radius: 1px;
+  box-shadow: 0 2px 5px var(--sticker-shadow);
+  pointer-events: none;
+}
+
+.article::before {
+  left: 38px;
+  transform: rotate(-3deg);
+  background-color: var(--tape-a);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.45) 0 5px,
+    transparent 5px 11px
+  );
+}
+
+.article::after {
+  right: 44px;
+  transform: rotate(2.6deg);
+  background-color: var(--tape-c);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.4) 0 5px,
+    transparent 5px 11px
+  );
+}
+
+/* 日期行：一条手写的登记线，而不是系统面板那种实线 */
+.article__meta {
+  border-bottom: 1px dashed var(--stitch);
+}
+
+/* 小节标题用手写体，下面一小段玫瑰色笔划。
+   笔划比整条下划线克制，也更像手写时顺手划的那一下。 */
+.article__body h2 {
+  font-family: var(--font-hand);
+  letter-spacing: 0.02em;
+}
+
+.article__body h2::after {
+  content: '';
+  display: block;
+  width: 46px;
+  height: 3px;
+  margin-top: var(--sp-2);
+  border-radius: 2px;
+  background: var(--seal-line);
+}
+
+/* 引言 = 一张贴在正文里的便签 */
+.article__body blockquote {
+  position: relative;
+  margin: var(--sp-5) 0;
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--tape-b);
+  border: 0;
+  border-left: 3px solid var(--seal);
+  border-radius: var(--radius-1);
+  box-shadow: 0 2px 8px var(--sticker-shadow);
+  font-family: var(--font-hand);
+  color: var(--ink);
+}
+
+/* 行内代码：淡底 + 签名色文字，比灰底更像"用荧光笔划了一下" */
+.article__body code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--sky-soft);
+  color: var(--ink);
+}
+
+/* 代码块里的 code 不要再套一层底色 */
+.article__body pre code {
+  padding: 0;
+  background: none;
+}
+
+/* 窄屏：卡片的内边距要收，不然正文只剩一条窄缝 */
+@media (max-width: 640px) {
+  .article {
+    padding: var(--sp-5) var(--sp-4) var(--sp-4);
+    background-position: var(--sp-4) var(--sp-5);
+  }
+  .article::before,
+  .article::after {
+    width: 68px;
+    height: 22px;
+  }
+  .article::before {
+    left: 16px;
+  }
+  .article::after {
+    right: 18px;
+  }
+}
+
+
+
+

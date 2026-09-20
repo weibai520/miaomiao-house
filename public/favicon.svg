@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="未白の妙妙屋">
+  <rect width="64" height="64" rx="14" fill="#0e1424" />
+  <!-- 一弯月：未白，天还没亮 -->
+  <circle cx="40" cy="24" r="13" fill="#dfe8ff" opacity="0.92" />
+  <circle cx="34" cy="19" r="12" fill="#0e1424" />
+  <!-- 星 -->
+  <circle cx="17" cy="16" r="2" fill="#e8eeff" opacity="0.8" />
+  <circle cx="50" cy="44" r="1.6" fill="#e8eeff" opacity="0.6" />
+  <!-- 屋 -->
+  <path d="M32 26 10 44h5v14h12V48h10v10h12V44h5z"
+        fill="none" stroke="#c0392b" stroke-width="3.4" stroke-linejoin="round" />
+</svg>

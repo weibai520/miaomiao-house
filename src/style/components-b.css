@@ -1,0 +1,574 @@
+/* ===========================================================
+   components-b.css —— 房间内部的通用样式
+   音乐厅、占位房间、以及后面各房间都会复用的部件。
+   =========================================================== */
+
+/* ---------------- 占位房间 ---------------- */
+.stub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-5);
+}
+
+.stub-grid > * {
+  min-width: 0;
+}
+
+.stub__hint {
+  margin-top: var(--sp-5);
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+/* ---------------- 无说教角 ---------------- */
+.quotes {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.quotes__toolbar {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-3);
+}
+
+.quotes__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.quotes__row-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--ink-3);
+  min-width: 4em;
+}
+
+.quotes__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.quotes__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.quotes__tag:hover {
+  border-color: var(--seal-line);
+  color: var(--ink);
+}
+
+.quotes__tag[aria-pressed='true'] {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: var(--seal-ink);
+}
+
+.quotes__tag-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+/* ---------------- 今日一句 ---------------- */
+.quotes__daily {
+  position: relative;
+  padding: var(--sp-6) var(--sp-6) var(--sp-5);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--seal);
+  border-radius: var(--radius-3);
+}
+
+.quotes__daily-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--seal);
+  margin-bottom: var(--sp-4);
+}
+
+.quotes__daily-text {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-loose);
+  margin: 0 0 var(--sp-4);
+  max-width: 40ch;
+}
+
+.quotes__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.quotes__source {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.quotes__note {
+  margin: var(--sp-4) 0 0;
+  padding-left: var(--sp-4);
+  border-left: 1px solid var(--line-strong);
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+  font-style: italic;
+  max-width: 52ch;
+}
+
+.quotes__note::before {
+  content: '我的批注 · ';
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--seal);
+  opacity: 0.8;
+}
+
+.quotes__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+
+.quotes__star[aria-pressed='true'] {
+  color: var(--seal);
+  border-color: var(--seal-line);
+  background: var(--seal-soft);
+}
+
+/* ---------------- 打字机 ---------------- */
+.typewriter-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--seal);
+  animation: caret-blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------------- 词卡堆 ---------------- */
+.quotes__deck {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-6) 0;
+}
+
+.quotes__deck-stage {
+  position: relative;
+  width: min(560px, 100%);
+  min-height: 300px;
+}
+
+.quotes__card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-2);
+  transition: transform var(--t-slow) var(--ease-damp), opacity var(--t-base) var(--ease-out);
+}
+
+.quotes__card-text {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-loose);
+  margin: 0;
+  flex: 1;
+}
+
+.quotes__card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* ---------------- 流言墙 ---------------- */
+.quotes__wall {
+  position: relative;
+  min-height: 70vh;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-3);
+  background: color-mix(in srgb, var(--paper-2) 55%, transparent);
+  overflow: hidden;
+}
+
+.quotes__slip {
+  position: absolute;
+  width: 220px;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+  box-shadow: var(--shadow-1);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  text-align: left;
+  color: var(--ink-2);
+  transform-origin: center;
+  transition: transform var(--t-base) var(--ease-spring), box-shadow var(--t-base) var(--ease-out),
+    color var(--t-base) var(--ease-out), z-index 0s;
+}
+
+.quotes__slip:hover,
+.quotes__slip:focus-visible {
+  transform: translateY(-6px) rotate(0deg) scale(1.06) !important;
+  box-shadow: var(--shadow-3);
+  color: var(--ink);
+  z-index: 5;
+}
+
+.quotes__slip-tone {
+  display: block;
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--seal);
+  opacity: 0.75;
+}
+
+/* 弹层：句子详情 */
+.quotes__sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-5);
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.quotes__sheet-card {
+  width: min(620px, 100%);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: var(--sp-6);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-3);
+}
+
+@media (max-width: 720px) {
+  .quotes__slip {
+    width: 170px;
+  }
+}
+
+/* ---------------- 分享卡片 ---------------- */
+.share-card {
+  width: min(520px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: var(--sp-4);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-3);
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.share-card__image {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-2);
+  border: 1px solid var(--line);
+}
+
+/* ---------------- 音乐厅 ---------------- */
+.music {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.music__panel {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.music__transport {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-5);
+}
+
+/* 播放按钮：按下去有真实的物理下陷 */
+.music__play {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--seal);
+  color: var(--seal-ink);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-2);
+  transition: transform var(--t-base) var(--ease-spring), box-shadow var(--t-base) var(--ease-out);
+}
+
+.music__play::after {
+  /* 呼吸的外圈，只在播放时动 */
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid var(--seal-line);
+  opacity: 0;
+  transition: opacity var(--t-base) var(--ease-out);
+}
+
+.music__play[data-playing='true']::after {
+  opacity: 1;
+  animation: breathe 5.6s var(--ease-in-out) infinite;
+}
+
+.music__play:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: var(--shadow-3);
+}
+
+.music__play:active {
+  transform: translateY(2px) scale(0.965);
+  box-shadow: var(--shadow-1);
+}
+
+.music__play-glyph {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  line-height: 1;
+  translate: 0 1px;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.13);
+    opacity: 0.12;
+  }
+}
+
+.music__now {
+  min-width: 0;
+}
+
+.music__now-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  line-height: 1.25;
+  margin-bottom: var(--sp-1);
+}
+
+.music__now-scene {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  margin-bottom: var(--sp-3);
+}
+
+.music__meter {
+  height: 3px;
+  background: var(--paper-3);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.music__meter-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--seal);
+  border-radius: var(--radius-full);
+  transition: width var(--t-base) linear;
+}
+
+.music__status {
+  display: flex;
+  gap: var(--sp-4);
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.music__volume {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: center;
+  width: 92px;
+}
+
+.music__volume-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.music__volume-track {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 24px;
+  height: 120px;
+}
+
+/* 竖向滑块：旋转的 range 在 Firefox 与 Chromium 都能用 */
+.music__volume-track input[type='range'] {
+  width: 120px;
+  height: 24px;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.music__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.music__row-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--ink-3);
+  min-width: 4.5em;
+}
+
+.music__tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.music__track {
+  padding: var(--sp-1) var(--sp-4);
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.music__track:hover {
+  border-color: var(--seal-line);
+  color: var(--ink);
+}
+
+.music__track[aria-pressed='true'] {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: var(--seal-ink);
+}
+
+.music__canvas-wrap {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-3);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.music__canvas {
+  width: 100%;
+  height: 240px;
+}
+
+.music__canvas-hint {
+  position: absolute;
+  left: var(--sp-4);
+  bottom: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.music__note {
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+  border-left: 2px solid var(--seal-line);
+  padding-left: var(--sp-4);
+  max-width: 62ch;
+}
+
+.music__note strong {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+@media (max-width: 720px) {
+  .music__transport {
+    grid-template-columns: auto 1fr;
+    gap: var(--sp-4);
+  }
+  .music__volume {
+    grid-column: 1 / -1;
+    width: 100%;
+    grid-auto-flow: column;
+    align-items: center;
+    justify-items: start;
+    gap: var(--sp-4);
+  }
+  .music__volume-track {
+    writing-mode: horizontal-tb;
+    direction: ltr;
+    width: auto;
+    height: auto;
+  }
+  .music__volume-track input[type='range'] {
+    width: 100%;
+    transform: none;
+  }
+}

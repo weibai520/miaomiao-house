@@ -1,0 +1,143 @@
+/* ===========================================================
+   typography.css —— 中文排版细化层
+   ---------------------------------------------------------------
+   这一层只做一件事：让字"排得像有人调过"。
+
+   起因是看了对标站的做法。它没有引任何字体文件，一条 @font-face 都没有，
+   全部是系统字体 —— 但它把 CSS 里跟文字有关的属性用到了很细：
+   86 处 letter-spacing（其中 78 处是**清零**）、135 处 line-height、
+   82 处 text-shadow、7 处 text-wrap。
+
+   于是提炼出四条规则，全部与字体无关、与素材无关，纯手法：
+
+     1. 字号越大，行高越要紧、字距越要归零
+        （大标题不是"把正文放大"，它需要另一套度量）
+     2. 标题用 text-wrap: balance —— 让浏览器自己算怎么断行好看，
+        而不是从左往右填满再甩一个孤零零的字到第二行
+     3. 正文用 text-wrap: pretty —— 专门避免"最后一行只剩一个字"
+     4. 中文混排交给浏览器的 CJK 排版引擎：
+        text-autospace 自动补中英文之间的空隙，
+        text-spacing-trim 自动裁掉行首行尾标点自带的那半格空白
+
+   第 4 条是中文网页最被忽略、收益却最大的一条。
+   "用 Web Audio 现场作曲"这句话，没开 text-autospace 时
+   "用"和"Web"是贴着的，"作曲"和"Audio"也是贴着的；
+   开了之后浏览器会按中西文混排的规矩自动让开。
+
+   单独一个文件，是为了随时能整层去掉：删掉 main.ts 里那一行 import 即可。
+   =========================================================== */
+
+/* ---------------------------------------------------------------
+   1. 中西文混排
+   --------------------------------------------------------------- */
+
+html {
+  /* 中英文之间自动让开。留白由浏览器按字形算，比手写空格精确得多，
+     也不会像手写空格那样在复制文本时带出一串多余字符。 */
+  text-autospace: normal;
+
+  /* 行首行尾的全角标点自带半格空白（"。「"这类），
+     中文排版里要把它裁掉，否则右边缘会参差不齐。
+     space-all 表示全角标点一律裁。 */
+  text-spacing-trim: space-all;
+}
+
+/* ---------------------------------------------------------------
+   2. 断行
+   --------------------------------------------------------------- */
+
+/* 标题：让浏览器挑一个最匀称的断法。
+   注意 balance 只对少行数有意义（浏览器内部有行数上限），
+   所以它只给标题用，不给正文。 */
+h1,
+h2,
+h3,
+h4,
+.page__title,
+.article__title,
+.owner__name,
+.home__title,
+.room__title {
+  text-wrap: balance;
+}
+
+/* 正文：专治"最后一行只剩一个字"。
+   中文没有单词边界，浏览器默认的断法经常留下一个孤字，
+   这一条能明显减少那种情况。 */
+p,
+li,
+blockquote,
+figcaption,
+.article__body,
+.page__lede,
+.home__intro {
+  text-wrap: pretty;
+}
+
+/* 长链接、长英文词不许把容器撑破。
+   break-word 而不是 anywhere：anywhere 会把正常的词也从中间劈开。 */
+.article__body,
+.message__text,
+.friend__desc,
+.guestbook__notice {
+  overflow-wrap: break-word;
+}
+
+/* ---------------------------------------------------------------
+   3. 大字号用另一套度量
+   --------------------------------------------------------------- */
+
+/* 首屏级别的大标题：行高收到 1.04，字距归零。
+   字距归零是因为：正字距在**小字**上能救可读性，
+   在**大字**上只会让标题散架 —— 大字的字面本身已经够宽了。
+   （对标站 86 处 letter-spacing 里 78 处就是 0，原因在此。） */
+.owner__name,
+.home__title,
+.page__title,
+.room__title,
+.article__title {
+  line-height: var(--lh-display);
+  letter-spacing: 0;
+}
+
+/* 中小标题：比正文紧，比大标题松 */
+h2,
+h3,
+h4 {
+  line-height: var(--lh-heading);
+  letter-spacing: 0.005em;
+}
+
+/* 小节标签这一类**全大写/短词**保持正字距 ——
+   它们的字少、又常配小字号，拉开才立得住。
+   和上面那条是互补的，不是矛盾。 */
+.page__aside-title,
+.page__kicker,
+.room__kicker,
+.home__section-label,
+.page__section-label {
+  letter-spacing: var(--tracking-wide);
+}
+
+/* ---------------------------------------------------------------
+   4. 一点点厚度
+   --------------------------------------------------------------- */
+
+/* 大标题加一层极淡的投影，让字从纸面上"浮"起来一点。
+   量必须很小：这是让字看起来有厚度，不是做发光字。
+   暗色主题下才给，亮色下纸是白的、加影子会显脏。 */
+:root[data-theme='dark'] .owner__name,
+:root[data-theme='dark'] .home__title,
+:root[data-theme='dark'] .page__title,
+:root[data-theme='dark'] .article__title {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .owner__name,
+  :root:not([data-theme='light']) .home__title,
+  :root:not([data-theme='light']) .page__title,
+  :root:not([data-theme='light']) .article__title {
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  }
+}

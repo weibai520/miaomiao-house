@@ -1,0 +1,85 @@
+# ===========================================================
+#  部署到 GitHub Pages
+# -----------------------------------------------------------
+#  你只要把代码 push 到 main 分支，这个流程会自动：
+#    1. 在 GitHub 的服务器上装依赖、构建
+#    2. 把 dist/ 发布成网站
+#
+#  你本机不需要装任何额外东西，也不需要手动上传 dist/。
+#
+#  第一次用之前，要去仓库设置里开一次：
+#    Settings → Pages → Source 选 "GitHub Actions"
+#  （不选这个的话，工作流会跑成功但网站不更新，很容易误判）
+# ===========================================================
+
+name: 部署到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # 允许在 Actions 页面手动点一下重新部署，不用改代码
+  workflow_dispatch:
+
+# GITHUB_TOKEN 需要这三个权限才能发布 Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 连续 push 时，只保留最后一次部署，取消排队中的旧任务
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出代码
+        uses: actions/checkout@v4
+
+      - name: 装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 装依赖
+        # 用 ci 而不是 install：严格按照 package-lock.json 装，
+        # 保证服务器上装的版本和你本机一致
+        run: npm ci
+
+      - name: 构建
+        # ===============================================================
+        #  PAGES_BASE 这一行是整份配置里最关键的一句。
+        #
+        #  项目页跑在 https://用户名.github.io/仓库名/ —— 是**子目录**。
+        #  不告诉 Vite 的话，产出的资源路径会是 /assets/xxx.js，
+        #  浏览器会去 https://用户名.github.io/assets/xxx.js 找，直接 404。
+        #  表现是页面打开一片空白，而 Actions 里显示"构建成功"。
+        #
+        #  这里用 github.event.repository.name 自动取仓库名，
+        #  所以你把仓库改名也不用回来改这里。
+        # ===============================================================
+        run: npm run build
+        env:
+          PAGES_BASE: /${{ github.event.repository.name }}/
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上传构建产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布
+        id: deployment
+        uses: actions/deploy-pages@v4

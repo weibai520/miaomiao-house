@@ -1,0 +1,205 @@
+/* ===========================================================
+   scroll-reveal.css —— 滚动呈现层
+   ---------------------------------------------------------------
+   这是你最初提的三样里剩下的那一样（图片、滚轮、文字）。
+   图片拿不到，文字做完了，滚轮在这里。
+
+   ---------------------------------------------------------------
+   做法：浏览器原生的滚动驱动动画，不引任何库
+   ---------------------------------------------------------------
+   对标站整站没有一个滚动库 —— package.json 里没有 GSAP、
+   没有 ScrollTrigger、没有 Lenis。它靠的是：
+
+     animation-timeline: view()     元素进入视口时推进动画
+     animation-range: entry 0% …    指定"推到哪一段"
+     position: sticky               吸附
+
+   这套做法比 JS 滚动监听好在三点：
+     1. 跑在合成线程上，滚动时主线程不被占用，不会卡
+     2. 位置是**算出来的**，不是监听来的 —— 不会有一帧延迟
+     3. 零依赖，不增加一个字节的第三方代码
+
+   ---------------------------------------------------------------
+   两条必须守住的底线
+   ---------------------------------------------------------------
+   1. **不支持的浏览器必须看到完整内容。**
+      全部写在 @supports (animation-timeline: view()) 里面。
+      外面就是普通页面，元素该在哪儿在哪儿。
+      绝不能让"动画没生效"变成"内容看不见" —— 那是最糟的失败模式。
+
+   2. **减少动效的人必须看到静止版本。**
+      全部包在 @media (prefers-reduced-motion: no-preference) 里。
+      滚动驱动的位移对前庭敏感的人是实打实的困扰。
+
+   因为这两条，这个文件删掉之后站点是完全正常的 ——
+   它只做加法。
+   =========================================================== */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* ---------------------------------------------------------------
+       母题一：浮起
+       元素从视口下沿进来时,轻轻往上浮一段。
+       位移量刻意很小（22px）—— 滚动动效一旦幅度大,
+       读长文时会晕,而且看起来像在"追"内容。
+       --------------------------------------------------------------- */
+
+    @keyframes reveal-rise {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* 只在**进入**的那一段推进,进来之后就定住。
+       entry 0% → entry 70% 意思是:从元素下沿刚碰到视口底,
+       到它往上走了 70% 的自身高度为止。
+       剩下 30% 留白,避免元素刚露头就已经动完了。
+
+       这里直接挂站上已有的结构元素,不加新类名 ——
+       加类名就得改 TS,而这层的定位是"随时能整层删掉、
+       删掉之后站点完全正常"。挂选择器最符合这个定位。 */
+    .home__head,
+    .typing-host,
+    .home__search,
+    .home__quote,
+    .section-head,
+    .tile,
+    .post-item,
+    .page__head,
+    .page__aside,
+    .guestbook__form,
+    .guestbook__notice,
+    .about__block,
+    .friend,
+    .message,
+    .album,
+    .article,
+    .article__meta,
+    .art {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      /* 45% 而不是 70%。
+         第一版用 70%，拍图时发现：高元素（比如 700px 高的图片区）
+         要走完 490px 的滚动才浮现完，滚慢一点就会在底部看到一大块空白 ——
+         看起来像"内容没加载出来"，而不是"正在浮现"。
+         滚动动效的区间必须按**像素**想，不能按百分比想：
+         百分比对矮元素刚好，对高元素就是灾难。 */
+      animation-range: entry 0% entry 45%;
+    }
+
+    /* 首屏那几个元素在页面载入时就已经在视口里,
+       entry 那一段早就走完了 —— 它们不该有入场动画,
+       否则一进站就看见满屏东西在动。 */
+    .home__head,
+    .typing-host {
+      animation: none;
+    }
+
+    /* ---------------------------------------------------------------
+       母题二：图片显影
+       图片除了浮起,再多一层从模糊到清晰。
+       这是"显影"的感觉,比单纯淡入更像照片。
+       只给图片用 —— filter: blur 是有成本的,
+       大面积铺开会拖累滚动。
+       --------------------------------------------------------------- */
+
+    @keyframes reveal-develop {
+      from {
+        opacity: 0;
+        filter: blur(10px);
+        transform: translateY(18px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        filter: blur(0);
+        transform: none;
+      }
+    }
+
+    .art__piece {
+      animation: reveal-develop linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+
+    /* ---------------------------------------------------------------
+       母题三：错开
+       同一排的几个元素一起进来会显得是一整块在动。
+       给每个往后推一点点,就有"依次亮起"的感觉。
+       用 animation-range 的起点错开,不是 animation-delay ——
+       滚动时间轴上的 delay 语义完全不同,会出怪事。
+       --------------------------------------------------------------- */
+
+    .tile:nth-child(4n + 1),
+    .post-item:nth-child(4n + 1) {
+      animation-range: entry 0% entry 42%;
+    }
+    .tile:nth-child(4n + 2),
+    .post-item:nth-child(4n + 2) {
+      animation-range: entry 6% entry 48%;
+    }
+    .tile:nth-child(4n + 3),
+    .post-item:nth-child(4n + 3) {
+      animation-range: entry 12% entry 54%;
+    }
+    .tile:nth-child(4n),
+    .post-item:nth-child(4n) {
+      animation-range: entry 18% entry 60%;
+    }
+
+    /* ---------------------------------------------------------------
+       母题四：缓动视差
+       首屏那幅手绘画随滚动慢慢上移,比周围内容慢一点。
+       位移压得极小（44px）—— 视差一大就会觉得页面在"飘",
+       而且会暴露它其实只是一张平面图。
+       --------------------------------------------------------------- */
+
+    @keyframes drift-up {
+      from {
+        transform: translateY(26px);
+      }
+      to {
+        transform: translateY(-18px);
+      }
+    }
+
+    .sketch-hero {
+      animation: drift-up linear both;
+      /* 用 cover 而不是 entry:它在首屏已经在视口里了,
+         entry 那一段早就走完了,不会有任何动静。 */
+      animation-timeline: view();
+      animation-range: cover 0% cover 55%;
+    }
+
+    /* ---------------------------------------------------------------
+       母题五：时间线节点亮起
+       文章列表那条竖轴上的圆点，滚到它时才点亮。
+       这一条是"回应你"的感觉 —— 页面注意到了你在往下读。
+       --------------------------------------------------------------- */
+
+    @keyframes node-light {
+      from {
+        background: var(--paper-2);
+        border-color: var(--seal-line);
+        transform: scale(1);
+      }
+      to {
+        background: var(--seal);
+        border-color: var(--seal);
+        transform: scale(1.15);
+      }
+    }
+
+    .post-item::before {
+      animation: node-light linear both;
+      animation-timeline: view();
+      /* 圆点在元素左边偏上,让它比卡片本身早一点点亮 */
+      animation-range: entry 8% entry 38%;
+    }
+  }
+}

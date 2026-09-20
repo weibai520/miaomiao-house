@@ -1,0 +1,381 @@
+/* ===========================================================
+   loading.css —— 加载页 + 夜空背景 + 头像
+   ---------------------------------------------------------------
+   加载页的扫光条照对标站的做法：keyframes 让它来回扫（0 → 40% → 0），
+   1.8s 循环。区别是我另外加了一圈真进度环，三个真实里程碑驱动。
+   =========================================================== */
+
+/* ---------------- 夜空背景 ---------------- */
+.nightbg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.nightbg__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 灯/窗的暖光：右下角一团，让画面有"屋里有人"的感觉 */
+.nightbg__glow {
+  position: absolute;
+  right: -6%;
+  bottom: -12%;
+  width: min(52vw, 620px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--bg-glow) 0%,
+    color-mix(in srgb, var(--bg-glow) 45%, transparent) 32%,
+    color-mix(in srgb, var(--bg-glow) 10%, transparent) 58%,
+    transparent 72%
+  );
+  animation: nightglow 7.5s var(--ease-in-out) infinite;
+}
+
+/* 灯的暖光以前是亮暗两套写死的琥珀色，换皮后和冷调纸面打架。
+   现在统一走 --bg-glow（亮色是樱粉、暗色是冷月白），
+   不再需要 :root[data-theme='light'] 这条重复规则。 */
+
+@keyframes nightglow {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* 当前板块名，压在背景上做一层很淡的水印 */
+.nightbg__section {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 17vw, 15rem);
+  letter-spacing: 0.2em;
+  /* 水印用当前墨色兑淡。color-mix 比"亮暗各写一条 0.045/0.05"更省事，
+     而且以后改墨色它会自己跟着变。 */
+  color: color-mix(in srgb, var(--ink) 6%, transparent);
+  white-space: nowrap;
+  user-select: none;
+  transition: opacity var(--t-lazy) var(--ease-out);
+}
+
+/* 内容要压在背景之上 */
+#app {
+  position: relative;
+  z-index: 1;
+}
+
+/* 导航和页脚必须是**不透明**的纸：背景会从半透明处透上来，
+   在亮色主题下会把卡片染成偏红偏暗的颜色（踩过的坑）。 */
+.topbar {
+  background-color: var(--paper);
+  backdrop-filter: none;
+}
+
+.sitefooter {
+  background-color: var(--paper-2);
+}
+
+/* 页脚容器也要不透明：它和滚动区之间不该露出背景，
+   否则亮色主题下会在页脚上方出现一条深色的横带 */
+.sitefooter-host {
+  background-color: var(--paper-2);
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------------- 加载页 ---------------- */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  /* 加载页和页面背景用同一族颜色 —— 淡出时不会有断层，
+     看起来是"纸自己显出来了"，而不是"关掉了一个深色弹层"。 */
+  background:
+    radial-gradient(circle at 50% 42%, var(--bg-glow) 0%, transparent 62%),
+    linear-gradient(160deg, var(--bg-sky-top) 0%, var(--bg-sky-mid) 45%, var(--bg-sky-low) 100%);
+  transition: opacity 0.6s var(--ease-out);
+}
+
+.loading--done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading__inner {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+}
+
+/* ---------------- 头像 + 两圈 ---------------- */
+.loading__avatar-wrap {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--sp-2);
+}
+
+.loading__avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--seal-line);
+  box-shadow: 0 0 26px var(--seal-soft), inset 0 0 12px var(--shade-2);
+  background: var(--paper);
+}
+
+/* 外圈：conic-gradient 转出来的光晕，和头像那圈呼应 */
+.loading__halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--seal-line) 40deg,
+    var(--sakura) 90deg,
+    transparent 150deg,
+    transparent 360deg
+  );
+  /* 用 mask 把中间挖空，只留一圈 */
+  mask: radial-gradient(circle, transparent 47px, #000 49px, #000 65px, transparent 67px);
+  -webkit-mask: radial-gradient(circle, transparent 47px, #000 49px, #000 65px, transparent 67px);
+  filter: blur(2px);
+  animation: halo-spin 3.6s linear infinite;
+}
+
+@keyframes halo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 进度圈：SVG 描边，用 dashoffset 表现真实完成度 */
+.loading__ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* 从 12 点方向开始 */
+  overflow: visible;
+}
+
+.loading__ring-track {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2.5;
+}
+
+.loading__ring-bar {
+  fill: none;
+  stroke: var(--seal);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s var(--ease-out);
+  filter: drop-shadow(0 0 4px var(--seal-line));
+}
+
+/* ---------------- 名字 ---------------- */
+.loading__name {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 3rem);
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  background: linear-gradient(96deg, var(--seal) 0%, var(--sky) 45%, var(--lavender) 70%, var(--seal) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.loading__name-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.36em;
+  text-indent: 0.36em;
+  color: var(--ink-3);
+  margin-top: -2px;
+}
+
+/* ---------------- 扫光条（照对标站的做法） ---------------- */
+.loading__sweep {
+  position: relative;
+  width: min(240px, 58vw);
+  height: 3px;
+  margin-top: var(--sp-3);
+  border-radius: var(--radius-full);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.loading__sweep-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, transparent 0%, var(--seal) 35%, var(--sakura) 65%, transparent 100%);
+  box-shadow: 0 0 10px var(--seal-line);
+  /* 关键：来回扫，不是从 0 涨到 100。0% → 40% 宽 / margin 30% → to% 0 宽 / margin 100% */
+  animation: loading-bar 1.8s ease-in-out infinite;
+}
+
+@keyframes loading-bar {
+  0% {
+    width: 0;
+    margin-left: 0;
+  }
+  50% {
+    width: 42%;
+    margin-left: 29%;
+  }
+  100% {
+    width: 0;
+    margin-left: 100%;
+  }
+}
+
+.loading__stage {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--ink-3);
+  margin-top: var(--sp-2);
+  min-height: 1.4em;
+}
+
+/* 减少动效：不扫、不转，只留静态进度圈 */
+@media (prefers-reduced-motion: reduce) {
+  .loading__sweep-bar {
+    animation: none;
+    width: 42%;
+    margin-left: 29%;
+  }
+  .loading__halo,
+  .nightbg__glow {
+    animation: none;
+  }
+}
+
+/* ---------------- 头像：导航与首页 ---------------- */
+.topbar__avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-2);
+  transition: transform var(--t-base) var(--ease-spring), border-color var(--t-base) var(--ease-out);
+}
+
+.topbar__brand:hover .topbar__avatar {
+  transform: scale(1.06);
+  border-color: var(--seal-line);
+}
+
+/* 首页：头像 + 名字，做成一张"屋主"卡 */
+.owner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.owner__avatar-wrap {
+  position: relative;
+  flex: none;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+}
+
+.owner__avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--seal-line);
+  box-shadow: var(--shadow-2);
+  background: var(--paper-2);
+}
+
+/* 和加载页同一圈的呼应：一个缓慢旋转的暖色光晕 */
+.owner__halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--seal-line) 50deg,
+    color-mix(in srgb, var(--sakura) 65%, transparent) 110deg,
+    transparent 190deg
+  );
+  mask: radial-gradient(circle, transparent 34px, #000 36px, #000 41px, transparent 43px);
+  -webkit-mask: radial-gradient(circle, transparent 34px, #000 36px, #000 41px, transparent 43px);
+  animation: halo-spin 9s linear infinite;
+}
+
+.owner__text {
+  min-width: 0;
+}
+
+.owner__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  letter-spacing: 0.1em;
+  margin-bottom: 2px;
+}
+
+.owner__tag {
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+}
+
+.owner__tag em {
+  font-style: normal;
+  color: var(--seal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owner__halo {
+    animation: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .owner__avatar-wrap {
+    width: 64px;
+    height: 64px;
+  }
+  .owner__avatar {
+    width: 56px;
+    height: 56px;
+  }
+  .owner__halo {
+    mask: radial-gradient(circle, transparent 26px, #000 28px, #000 32px, transparent 34px);
+    -webkit-mask: radial-gradient(circle, transparent 26px, #000 28px, #000 32px, transparent 34px);
+  }
+  .owner__name {
+    font-size: var(--fs-xl);
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "调试：打开妙妙屋（Chrome）",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5273",
+      "webRoot": "${workspaceFolder}/src",
+      "sourceMaps": true,
+      "preLaunchTask": "② 启动开发服务器（Ctrl+Shift+B）",
+      "// 说明": "先按 Ctrl+Shift+B 启服务器，再按 F5 用这个配置；断点打在 .ts 源码里就能停"
+    },
+    {
+      "name": "调试：只跑当前打开的脚本（Node）",
+      "type": "node",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "// 说明": "用于调试 scripts/ 下的 verify、preview、usecase-render 等脚本"
+    }
+  ]
+}

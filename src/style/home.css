@@ -1,0 +1,345 @@
+/* ===========================================================
+   home.css —— 门厅与占位房间的排版
+   =========================================================== */
+
+.home {
+  display: grid;
+  gap: var(--sp-7);
+  padding-top: var(--sp-6);
+}
+
+.home__head {
+  max-width: 72ch;
+}
+
+.home__title {
+  font-size: clamp(2.6rem, 7vw, var(--fs-4xl));
+  letter-spacing: 0.06em;
+  margin-bottom: var(--sp-3);
+}
+
+/* 名字右边一枚朱文小印：未白 */
+.home__title::after {
+  content: '未白';
+  display: inline-block;
+  margin-left: var(--sp-4);
+  font-size: 0.26em;
+  line-height: 1.1;
+  padding: 0.3em 0.34em;
+  color: var(--seal-ink);
+  background: var(--seal);
+  border-radius: 3px;
+  vertical-align: 0.9em;
+  rotate: -6deg;
+  letter-spacing: 0.06em;
+}
+
+.home__lede {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  color: var(--ink-2);
+  margin-bottom: var(--sp-3);
+}
+
+.home__intro {
+  color: var(--ink-2);
+  line-height: var(--lh-loose);
+  margin-bottom: var(--sp-4);
+}
+
+.home__intro strong {
+  font-weight: 400;
+  color: var(--seal);
+  border-bottom: 1px solid var(--seal-line);
+}
+
+.home__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* ---------------- 搜索入口：一整条，像门 ---------------- */
+.home__search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-3);
+  color: var(--ink-3);
+  text-align: left;
+  box-shadow: var(--shadow-1);
+  transition: border-color var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out);
+}
+
+.home__search:hover {
+  border-color: var(--seal-line);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-1);
+}
+
+.home__search-glyph {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  color: var(--seal);
+}
+
+.home__search-text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-base);
+}
+
+.home__search-key {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  padding: 2px var(--sp-2);
+}
+
+/* ---------------- 喜欢的画 ----------------
+   刻意做成"贴在纸上的一张图"：轻微倾斜、纸边阴影、下面一行小字出处。
+   不铺满、不做全幅背景——那样会把它变成"站点的视觉"，
+   而它只是"屋主喜欢的画"。 */
+.art {
+  display: grid;
+  /* 图多的时候一行两到三张；窄屏自动落到一张 */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  justify-content: center;
+  gap: var(--sp-5);
+  margin: var(--sp-5) 0 var(--sp-6);
+}
+
+.art__piece {
+  margin: 0;
+  display: grid;
+  gap: var(--sp-3);
+  /* 贴纸的感觉：一点倾斜 + 纸边 */
+  rotate: -0.8deg;
+  transition: rotate var(--t-slow) var(--ease-spring), transform var(--t-slow) var(--ease-out);
+}
+
+.art__piece:nth-child(even) {
+  rotate: 0.9deg;
+}
+
+.art__piece:hover {
+  rotate: 0deg;
+  transform: translateY(-3px);
+}
+
+.art__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-2);
+  border: 1px solid var(--line);
+  /* 硬一点的投影，像贴上去的相纸 */
+  box-shadow: var(--shadow-2), 0 0 0 6px var(--paper-2);
+  background: var(--paper-2);
+}
+
+.art__caption {
+  display: grid;
+  gap: 2px;
+  padding-left: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.art__note {
+  font-family: var(--font-display);
+  color: var(--ink-2);
+}
+
+/* 出处用小字灰显：说明这不是我的东西，但也不必大声声明 */
+.art__credit {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  opacity: 0.8;
+}
+
+/* ---------------- 两列：句子 + 声音 ---------------- */
+.home__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--sp-5);
+}
+
+.home__section-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: var(--sp-3);
+}
+
+.home__quote,
+.home__side {
+  position: relative;
+  padding: var(--sp-5);
+  /* 不透明：夜空背景会从半透明处透上来，把卡片染脏 */
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-3);
+}
+
+/* 句子块左侧一条朱红细边，像书页上的批注线 */
+.home__quote {
+  border-left: 2px solid var(--seal);
+}
+
+.home__quote-text {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-loose);
+  margin-bottom: var(--sp-4);
+}
+
+.home__quote-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
+
+.home__quote-source {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.home__quote-actions {
+  display: flex;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.home__now {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  margin-bottom: var(--sp-4);
+  min-height: 2.4em;
+}
+
+.home__now-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ink-3);
+  opacity: 0.5;
+}
+
+.home__now-dot[data-on='true'] {
+  background: var(--seal);
+  opacity: 1;
+  animation: home-pulse 2.2s var(--ease-in-out) infinite;
+}
+
+@keyframes home-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.4;
+  }
+}
+
+/* ---------------- 房间目录：做成清单，不做卡片墙 ---------------- */
+.home__rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--sp-2) var(--sp-5);
+}
+
+.home__room {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-2);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: var(--ink-2);
+  transition: padding-left var(--t-base) var(--ease-out), border-color var(--t-base) var(--ease-out),
+    color var(--t-base) var(--ease-out);
+}
+
+.home__room:hover {
+  padding-left: var(--sp-4);
+  border-bottom-color: var(--seal-line);
+  color: var(--ink);
+}
+
+.home__room-glyph {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--seal);
+  transition: background-color var(--t-base) var(--ease-out), color var(--t-base) var(--ease-out);
+}
+
+.home__room:hover .home__room-glyph {
+  background: var(--seal);
+  color: var(--seal-ink);
+  border-color: var(--seal);
+}
+
+.home__room-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.home__room-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+}
+
+.home__room-desc {
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home__room-arrow {
+  flex: none;
+  color: var(--ink-3);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out);
+}
+
+.home__room:hover .home__room-arrow,
+.home__room:focus-visible .home__room-arrow {
+  opacity: 1;
+  transform: none;
+  color: var(--seal);
+}
+
+@media (max-width: 900px) {
+  .home__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

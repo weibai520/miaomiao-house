@@ -1,0 +1,126 @@
+/* ===========================================================
+   door.css —— 推门过渡
+   ---------------------------------------------------------------
+   每次会话只在第一次进入时播一次。
+   开关在 <html> 上加 .mmw-seen —— 用 JS 判断，而不是靠 :visited
+   这类不可靠的手段。
+   =========================================================== */
+
+.door {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.door__leaf {
+  position: relative;
+  background: var(--paper-2);
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ink) 5%, transparent) 0 2px,
+    transparent 2px 26px
+  );
+  box-shadow: inset 0 0 120px color-mix(in srgb, var(--ink) 10%, transparent);
+  transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease-out;
+}
+
+/* 门缝里的光 */
+.door::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  translate: -1px 0;
+  background: var(--seal);
+  opacity: 0.55;
+  transition: opacity 0.6s ease-out;
+}
+
+.door__words {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: opacity 0.5s ease-out;
+}
+
+.door__words-inner {
+  text-align: center;
+}
+
+.door__mark {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  padding: 0.5em 0.46em;
+  color: var(--seal-ink);
+  background: var(--seal);
+  border-radius: 6px;
+  rotate: -4deg;
+  margin-bottom: var(--sp-5);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease-out;
+}
+
+.door__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 9vw, 5rem);
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: var(--ink);
+  margin-bottom: var(--sp-3);
+  transition: opacity 0.6s ease-out;
+}
+
+.door__hint {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--ink-3);
+}
+
+/* 打开状态：两扇门往两边推开，文字先淡掉 */
+.mmw-seen .door {
+  visibility: hidden;
+  transition: visibility 0s 1.3s;
+}
+
+.mmw-seen .door__leaf:first-child {
+  transform: translateX(-101%);
+  opacity: 0.2;
+}
+
+.mmw-seen .door__leaf:last-child {
+  transform: translateX(101%);
+  opacity: 0.2;
+}
+
+.mmw-seen .door::after {
+  opacity: 0;
+}
+
+.mmw-seen .door__words {
+  opacity: 0;
+}
+
+.mmw-seen .door__mark {
+  transform: translateY(-18px) rotate(-12deg);
+  opacity: 0;
+}
+
+.mmw-seen .door__title {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door {
+    display: none;
+  }
+}

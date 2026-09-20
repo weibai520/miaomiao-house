@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%avatar/weibai-192.png" />
+    <title>未白の妙妙屋</title>
+    <meta name="description" content="未白の妙妙屋 —— 一个自己写的地方：没有 UI 框架，没有后端，没有音频文件。" />
+    <meta name="author" content="未白" />
+    <meta name="theme-color" content="#fdf5f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#231a33" media="(prefers-color-scheme: dark)" />
+
+    <!--
+      主题必须在**首次绘制之前**定下来，否则会有两个后果：
+        1. 先按一套颜色画一帧，再跳成另一套 —— 也就是"主题闪烁"（FOUC）
+        2. 背景 canvas、顶栏这些读 CSS 变量的地方会读到旧的取值，
+           出现"卡片是亮的、天空是暗的"这种不一致（踩过这个坑）
+      所以这段脚本不能挪进 main.ts：模块是异步加载的，等到它执行时首帧已经画完了。
+      它只做一件事：把存过的主题写到 <html data-theme>，没存过就用 dark。
+    -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('mmw:theme');
+          var choice = raw ? JSON.parse(raw) : 'dark';
+          if (choice !== 'auto') {
+            document.documentElement.setAttribute('data-theme', choice);
+          }
+        } catch (e) {
+          // 读不到就当暗色（二次元站的默认样子）
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

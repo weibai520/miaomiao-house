@@ -1,0 +1,493 @@
+/* ===========================================================
+   topbar.css —— 顶部导航与页脚
+   ---------------------------------------------------------------
+   导航用"纸片"的视觉：不是纯色条，而是半透明纸 + 细下边线，
+   滚动时底下内容会透过来一点点。
+   =========================================================== */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-menu);
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  backdrop-filter: blur(12px) saturate(1.15);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-3) calc(var(--sp-6) + var(--safe-l)) var(--sp-3) calc(var(--sp-6) + var(--safe-l));
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* ---------------- 品牌 ---------------- */
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: none;
+  color: var(--ink);
+  transition: transform var(--t-base) var(--ease-spring);
+}
+
+.topbar__brand-text {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.topbar__brand:hover {
+  transform: translateY(-1px);
+}
+
+/* 品牌字后面那枚小印，现在是「未」 */
+.topbar__mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--seal);
+  color: var(--seal-ink);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  line-height: 1;
+  rotate: -5deg;
+  transition: rotate var(--t-base) var(--ease-spring);
+}
+
+.topbar__brand:hover .topbar__mark {
+  rotate: 0deg;
+}
+
+.topbar__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* ---------------- 主链接 ---------------- */
+.topbar__nav {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.topbar__list {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topbar__list::-webkit-scrollbar {
+  display: none;
+}
+
+.topbar__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  min-height: 38px;
+  border-radius: var(--radius-2);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+
+.topbar__link:hover {
+  color: var(--ink);
+  background: var(--seal-soft);
+}
+
+.topbar__link[aria-current='page'],
+.topbar__link[aria-current='true'] {
+  color: var(--seal);
+}
+
+/* 当前页在导航下画一小段朱红短线，像书页的书签 */
+.topbar__link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: var(--sp-3);
+  right: var(--sp-3);
+  bottom: 2px;
+  height: 2px;
+  background: var(--seal);
+  border-radius: var(--radius-full);
+}
+
+.topbar__house {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.topbar__house-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.topbar__dropdown {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  left: 0;
+  z-index: var(--z-menu);
+  width: min(360px, calc(100vw - var(--sp-6)));
+  padding: var(--sp-2);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-3);
+  display: grid;
+  gap: 2px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-damp),
+    visibility var(--t-base);
+}
+
+.topbar__dropdown[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.topbar__dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--radius-2);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.topbar__dropdown-item:hover,
+.topbar__dropdown-item[aria-current='page'] {
+  background: var(--seal-soft);
+  color: var(--ink);
+}
+
+.topbar__dropdown-glyph {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  color: var(--seal);
+}
+
+.topbar__dropdown-text {
+  display: grid;
+  min-width: 0;
+}
+
+.topbar__dropdown-name {
+  font-size: var(--fs-sm);
+}
+
+.topbar__dropdown-desc {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------- 右侧动作 ---------------- */
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+}
+
+.topbar__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.topbar__action:hover {
+  border-color: var(--seal-line);
+  color: var(--seal);
+}
+
+.topbar__action kbd {
+  font-size: 10px;
+  padding: 0 4px;
+}
+
+.topbar__burger {
+  display: none;
+  padding: var(--sp-2) var(--sp-3);
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+/* ---------------- 窄屏 ---------------- */
+.topbar__mobile-nav {
+  display: none;
+  padding: var(--sp-3) var(--sp-5) var(--sp-5);
+  border-top: 1px solid var(--line);
+  gap: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.topbar__mobile-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--radius-2);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.topbar__mobile-link[aria-current='page'] {
+  background: var(--seal-soft);
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .topbar__nav {
+    display: none;
+  }
+  .topbar__burger {
+    display: inline-flex;
+  }
+  .topbar[data-mobile='true'] .topbar__mobile-nav {
+    display: grid;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar__action-label,
+  .topbar__action kbd {
+    display: none;
+  }
+  .topbar__name {
+    display: none;
+  }
+}
+
+/* ---------------- 常驻播放条 ----------------
+   声音本来就是常驻的（切房间不会停），但以前只有进音乐厅才停得掉。
+   这个控件让它走到哪一页都看得见、都能按停。
+
+   它必须"安静"：顶栏已经有一个静音键了，这里不再重复音量，
+   只回答两个问题 —— 在放什么、按哪里停。
+   没在放东西时它整个收起来（hidden），不留一个死控件占地方。 */
+.miniplayer {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 2px 10px 2px 3px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--seal-line);
+  background: var(--seal-soft);
+  animation: miniplayer-in var(--t-base) var(--ease-out);
+}
+
+.miniplayer[hidden] {
+  display: none;
+}
+
+@keyframes miniplayer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.miniplayer__toggle {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--seal);
+  color: var(--seal-ink);
+  cursor: pointer;
+  font-size: 9px;
+  line-height: 1;
+  transition: transform var(--t-fast) var(--ease-spring);
+}
+
+.miniplayer__toggle:hover {
+  transform: scale(1.1);
+}
+
+.miniplayer__icon--pause {
+  display: none;
+}
+
+.miniplayer[data-state='playing'] .miniplayer__icon--play {
+  display: none;
+}
+
+.miniplayer[data-state='playing'] .miniplayer__icon--pause {
+  display: block;
+}
+
+.miniplayer__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 190px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.miniplayer__name {
+  font-family: var(--font-hand);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.miniplayer__time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-3);
+}
+
+.miniplayer__glyph {
+  color: var(--seal);
+  font-size: 11px;
+  animation: miniplayer-pulse 2.2s var(--ease-in-out) infinite;
+}
+
+/* 只在真的在响的时候跳。暂停了还动，会让人以为还在放。 */
+.miniplayer[data-state='paused'] .miniplayer__glyph,
+.miniplayer[data-state='switching'] .miniplayer__glyph {
+  animation: none;
+  opacity: 0.45;
+}
+
+@keyframes miniplayer-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miniplayer,
+  .miniplayer__glyph {
+    animation: none;
+  }
+}
+
+/* 窄屏地方不够：只留那颗按停的键 */
+@media (max-width: 900px) {
+  .miniplayer {
+    padding: 2px;
+  }
+  .miniplayer__meta,
+  .miniplayer__glyph {
+    display: none;
+  }
+}
+
+/* ---------------- 页脚 ---------------- */
+.sitefooter {
+  margin-top: var(--sp-8);
+  padding: var(--sp-6) calc(var(--sp-6) + var(--safe-l)) calc(var(--sp-7) + var(--safe-b));
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 45%, transparent);
+}
+
+.sitefooter__inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.sitefooter__map {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+}
+
+.sitefooter__link {
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+.sitefooter__link:hover {
+  color: var(--seal);
+}
+
+.sitefooter__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.sitefooter__room {
+  color: var(--seal);
+}
+
+.sitefooter__whisper {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.sitefooter__note {
+  margin-left: auto;
+  opacity: 0.8;
+}

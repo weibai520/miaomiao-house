@@ -1,0 +1,387 @@
+/* ===========================================================
+   base.css —— reset + 排版层级 + 纸纹 + 可达性基线
+   只允许改字形与节奏，不允许在这里写具体组件。
+   =========================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--t-slow) var(--ease-out), color var(--t-slow) var(--ease-out);
+}
+
+/* ---------- 纸纹：程序化生成，不是图片文件 ----------
+   用一张内联 SVG 的 feTurbulence 做噪声，叠加极低不透明度。
+   好处：零网络请求、可随主题调整强度、可无限平铺。 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: calc(var(--grain-opacity) * 9);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+}
+
+:root[data-theme='dark'] body::before {
+  mix-blend-mode: screen;
+}
+
+/* 纸面上极淡的纤维横纹，增加"纸"的实体感 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0 3px,
+    color-mix(in srgb, var(--ink) 2%, transparent) 3px 4px
+  );
+}
+
+/* ---------- 排版 ---------- */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: var(--lh-tight);
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+h1 {
+  font-size: var(--fs-3xl);
+}
+h2 {
+  font-size: var(--fs-2xl);
+}
+h3 {
+  font-size: var(--fs-xl);
+}
+h4 {
+  font-size: var(--fs-lg);
+}
+
+p {
+  margin: 0 0 var(--sp-4);
+  max-width: 68ch;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--seal-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+a:hover {
+  color: var(--seal);
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-1);
+  background: var(--paper-2);
+  font-size: var(--fs-xs);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: var(--sp-5) 0;
+}
+
+::selection {
+  background: var(--seal-soft);
+  color: var(--ink);
+}
+
+/* ---------- 滚动条 ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--seal) 45%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--seal) 40%, transparent);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--radius-full);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--seal) 65%, transparent);
+  background-clip: content-box;
+}
+
+/* ---------- 焦点：必须可见，绝不移除 ---------- */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-1);
+}
+
+/* ---------- 可达性工具类 ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  z-index: var(--z-toast);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--seal);
+  color: var(--seal-ink);
+  border-radius: var(--radius-2);
+  transform: translateY(-200%);
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ---------- 应用骨架 ---------- */
+#app {
+  position: relative;
+  z-index: var(--z-content);
+  height: 100%;
+}
+
+/* 两段式：顶部导航固定，下面是唯一的滚动区。
+   页脚在滚动区**里面**（跟着内容走）——
+   放在外面会固定占掉约 300px，把滚动区挤矮，
+   首页那个 sticky 的 3D 走廊就会被夹在偏矮的容器里算不准。 */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.room-host {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  /* 滚动容器自己加左右内边距的话，sticky 子元素会相对 padding box 定位，
+     宽度算不对。所以左右间距交给 .room__inner 控制。 */
+  padding: 0;
+}
+
+/* 页脚容器：包住页脚，让它在滚动区里正常撑开高度。
+   不加这层的话，页脚作为 flex 子项会参与父级的高度分配，
+   把 room-host 从 0 挤到 68px 的位置（实测）。 */
+.sitefooter-host {
+  display: block;
+}
+
+/* 房间容器。
+   注意三件事：
+   1. 入场/退场动画不写在这里，而是由 router.ts 用 Web Animations API 播。
+      原因：CSS 动画的 fill 会覆盖声明样式，包括 [hidden] 的 display:none——
+      结果就是"隐藏的房间照旧显示。这个坑踩过一次，记在这。
+   2. 滚动由 .room-host 负责，房间自己不再滚动 ——
+      这样房间里的 sticky 元素（首页的 3D 走廊）才能相对整个视口工作。
+   3. 房间本身**没有内边距**：sticky 定位是相对滚动容器的 padding box 算的，
+      房间一有上内边距，sticky 的 top:0 就会偏下（实测偏了 331px）。
+      所以内边距递到 .room__inner 那一层去加。 */
+.room {
+  padding: 0;
+}
+
+.room__inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: calc(var(--sp-6) + var(--safe-t)) var(--sp-6) calc(var(--sp-7) + var(--safe-b));
+}
+
+/* 房间是常驻 DOM、只切显示状态的（这样来回切不会丢播放和界面状态），
+   所以必须让 hidden 真的不占布局、不参与渲染。 */
+.room[hidden] {
+  display: none !important;
+}
+
+.room__head {
+  margin-bottom: var(--sp-7);
+}
+
+.room__kicker {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: var(--sp-2);
+}
+
+.room__title {
+  font-size: var(--fs-3xl);
+  margin-bottom: var(--sp-3);
+}
+
+.room__lede {
+  color: var(--ink-2);
+  font-size: var(--fs-lg);
+  max-width: 60ch;
+  margin: 0;
+}
+
+/* ---------- 占位：还没建好的房间，明确说出来而不是装作有内容 ---------- */
+.stub {
+  margin-top: var(--sp-7);
+  padding: var(--sp-6);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-3);
+  background: color-mix(in srgb, var(--paper-2) 60%, transparent);
+  color: var(--ink-2);
+}
+
+.stub__label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--seal);
+  border: 1px solid var(--seal-line);
+  border-radius: var(--radius-full);
+  padding: 1px var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.stub ul {
+  margin-top: var(--sp-3);
+}
+
+.stub li {
+  position: relative;
+  padding-left: var(--sp-5);
+  margin-bottom: var(--sp-2);
+  color: var(--ink-2);
+}
+
+.stub li::before {
+  content: '';
+  position: absolute;
+  left: var(--sp-2);
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--seal);
+  opacity: 0.55;
+}
+
+/* ---------- 减少动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 720px) {
+  :root {
+    --fs-3xl: 2.2rem;
+    --fs-2xl: 1.65rem;
+  }
+
+  .room {
+    padding: calc(var(--sp-6) + var(--safe-t)) var(--sp-4) calc(var(--sp-9) + var(--safe-b));
+  }
+}

@@ -1,0 +1,244 @@
+/* ===========================================================
+   navlinks.css —— 指路牌房间的样式
+   ---------------------------------------------------------------
+   只服务 modules/pages/house-nav.ts 这一个页面。
+   单独一个文件是为了能整块拿掉，不影响别的页面。
+   =========================================================== */
+
+/* ---------------- 搜索栏 ---------------- */
+
+.navlink__bar {
+  display: flex;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0 var(--sp-4);
+}
+
+.navlink__search {
+  flex: 1;
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-2);
+  transition:
+    border-color var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out);
+}
+
+.navlink__search::placeholder {
+  color: var(--ink-3);
+}
+
+.navlink__search:focus {
+  outline: none;
+  border-color: var(--seal);
+  box-shadow: 0 0 0 3px var(--seal-soft);
+}
+
+/* 去掉 type=search 自带那个叉：它会和"点标签取消筛选"打架，
+   两个清除入口会让人不知道该点哪个。 */
+.navlink__search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.navlink__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
+
+/* ---------------- 列表 ---------------- */
+
+.navlink__list {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+/* 一行一条。四列：图标 / 文字 / 标签 / 箭头。
+   标签列在窄屏会挪到下一行，见文末媒体查询。 */
+.navlink {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  text-decoration: none;
+  color: inherit;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  transition:
+    transform var(--t-base) var(--ease-out),
+    border-color var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out);
+}
+
+.navlink:hover {
+  transform: translateX(3px);
+  border-color: var(--seal-line);
+  box-shadow: var(--shadow-1);
+}
+
+/* 键盘选中的那一行。用左边一道粗边而不是换背景色 ——
+   背景色会被"悬停"和"选中"两种状态搞混，边不会。 */
+.navlink.is-cursor {
+  border-color: var(--seal);
+  box-shadow: 0 0 0 2px var(--seal-soft);
+}
+
+.navlink__glyph {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-family: var(--font-hand);
+  font-size: var(--fs-lg);
+  color: var(--seal);
+  background: var(--seal-soft);
+  border-radius: var(--radius-1);
+}
+
+.navlink__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.navlink__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.navlink__desc {
+  font-family: var(--font-hand);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.navlink__tags {
+  display: flex;
+  gap: var(--sp-1);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.navlink__go {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+  transition:
+    transform var(--t-base) var(--ease-spring),
+    color var(--t-base) var(--ease-out);
+}
+
+.navlink:hover .navlink__go {
+  color: var(--seal);
+  transform: translate(2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navlink,
+  .navlink__go {
+    transition: none;
+  }
+  .navlink:hover {
+    transform: none;
+  }
+}
+
+/* 窄屏：标签换到第二行，图标和文字占满 */
+@media (max-width: 640px) {
+  .navlink {
+    grid-template-columns: 30px minmax(0, 1fr) 16px;
+  }
+  .navlink__tags {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+  .navlink__glyph {
+    width: 30px;
+    height: 30px;
+    font-size: var(--fs-base);
+  }
+}
+
+/* ===========================================================
+   我的屋（iframe 里的第三方场景）
+   -----------------------------------------------------------
+   和指路牌放在同一个文件里：都是"新做的房间"，样式量都不大，
+   分开建文件反而更难找。整块删掉不影响任何别的页面。
+   =========================================================== */
+
+.cabin-frame {
+  display: block;
+  width: 100%;
+  /* 高一点：这是个能走进去的场景，矮了就只能看到地板 */
+  height: min(72vh, 760px);
+  margin-top: var(--sp-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-3);
+  background: var(--paper-2);
+  box-shadow: var(--shadow-2);
+}
+
+/* 操作说明：两列，键在左、动作在右 */
+.cabin-legend {
+  margin-top: var(--sp-5);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--paper-2);
+  border: 1px dashed var(--stitch);
+  border-radius: var(--radius-2);
+}
+
+.cabin-keys {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+  align-items: baseline;
+}
+
+.cabin-keys dt {
+  margin: 0;
+  text-align: right;
+}
+
+.cabin-keys dd {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.cabin-keys kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-1);
+}
+
+@media (max-width: 640px) {
+  .cabin-frame {
+    height: 62vh;
+  }
+  .cabin-keys {
+    grid-template-columns: 1fr;
+    gap: var(--sp-1);
+  }
+  .cabin-keys dt {
+    text-align: left;
+  }
+}

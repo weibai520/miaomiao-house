@@ -1,0 +1,252 @@
+/* ===========================================================
+   tokens.css —— 妙妙屋设计令牌
+   一切颜色/间距/时长都必须从这里取，组件里禁止写死数值。
+   换主题只改这里的取值，不改任何组件。
+
+   ---------------------------------------------------------------
+   两套主题
+   ---------------------------------------------------------------
+   亮色「手帳」—— 淡空色纸面 + 靛灰墨 + 樱花玫瑰 + 空色蓝
+   暗色「夜の手帳」—— 深靛蓝底 + 提亮的粉与蓝
+
+   这套配色是从 2026-09 那次整体换皮开始用的。
+   换皮之前是「暖纸 + 墨 + 朱红」，如果哪天想换回去，
+   只需要把下面 light-dark() 里两组值对调，
+   组件一行都不用动 —— 这就是令牌层存在的意义。
+
+   ---------------------------------------------------------------
+   为什么用 light-dark()
+   ---------------------------------------------------------------
+   老写法要写三遍：:root[data-theme='dark']、
+   @media (prefers-color-scheme: dark) 里的 :root:not([data-theme='light'])、
+   以及 :root[data-theme='light']（用来盖掉媒体查询）。
+   这个结构踩过两次同一个坑：少写第三段，用户手动切亮色时会被
+   系统暗色盖掉；:root 的收尾括号被脚本删掉，则整套暗色静默失效。
+
+   light-dark(a, b) 按元素计算后的 color-scheme 取 a 或 b，
+   而 color-scheme 本身就是"跟随系统 + 可被 data-theme 覆盖"的，
+   两件事正好对上。于是三遍变成一遍。
+
+   注意两条边界：
+     · light-dark() 只认颜色。--grain-opacity 是数字，单独处理（见文件末尾）。
+     · color-scheme 必须设对，否则 light-dark() 无从判断。
+
+   改完这个文件之后，跑一下 tools/check-css-braces.ps1。
+   =========================================================== */
+
+:root {
+  /* 跟随系统；下面两条按用户的选择把它钉死 */
+  color-scheme: light dark;
+
+  /* ---------- 纸与墨 ---------- */
+  /* 底色是极淡的空色，不是纯白也不是米黄：
+     卡片才是白的，靠这点差值把"纸面"和"卡片"分层。 */
+  --paper: light-dark(#f4f7fc, #12141f);
+  --paper-2: light-dark(#ffffff, #1a1d2b);      /* 卡片：一张白纸浮在纸面上 */
+  --paper-3: light-dark(#e9eef8, #232739);      /* 凹槽、轨道、次级面 */
+
+  /* 正文用靛灰不用黑。纯黑在浅底上太硬，和手帳的软边不搭。 */
+  --ink: light-dark(#46506b, #e6e9f2);
+  --ink-2: light-dark(#6b7590, #b0b6c9);
+  --ink-3: light-dark(#8d95ab, #7d8399);        /* 弱化：时间戳、占位 */
+
+  --line: light-dark(rgba(70, 80, 107, 0.13), rgba(230, 233, 242, 0.12));
+  --line-strong: light-dark(rgba(70, 80, 107, 0.26), rgba(230, 233, 242, 0.24));
+
+  /* ---------- 签名色：樱花玫瑰 ----------
+     全站唯一的高饱和色，只用于焦点/激活/警示。
+     取值卡在 AA 线上：浅底 4.7:1，暗底 7.3:1。
+     想更粉可以把 --seal 往亮调，但正文级别的红字就会掉出对比度，
+     那种情况下应该改用 --sakura（只做色块，不承载文字）。 */
+  --seal: light-dark(#c04a72, #ef8fb0);
+  --seal-soft: light-dark(rgba(192, 74, 114, 0.12), rgba(239, 143, 176, 0.16));
+  --seal-line: light-dark(rgba(192, 74, 114, 0.4), rgba(239, 143, 176, 0.42));
+  --seal-ink: light-dark(#fff4f8, #2a1220);     /* 压在 seal 上的文字 */
+
+  /* ---------- 第二色：空色 ----------
+     只有一支签名色会让人视觉疲劳（满屏粉），
+     所以给蓝色一个明确职责：链接、信息态、次要强调。 */
+  --sky: light-dark(#5b93bd, #8fc4e4);
+  --sky-soft: light-dark(rgba(91, 147, 189, 0.12), rgba(143, 196, 228, 0.16));
+  --sky-line: light-dark(rgba(91, 147, 189, 0.4), rgba(143, 196, 228, 0.4));
+
+  /* ---------- 装饰粉彩 ----------
+     这四个只做色块、胶带、贴纸、粒子，**不承载正文**，
+     所以可以放心用低对比度的粉彩。 */
+  --sakura: light-dark(#f7b8cd, #e59ab6);
+  --mint: light-dark(#8fd0bd, #8fd0bd);
+  --lavender: light-dark(#b9b2dd, #c3bce6);
+  --sun: light-dark(#f0c274, #f2cb84);
+
+  /* ---------- 手帳专用 ----------
+     和纸胶带、缝线、横线纸。都是半透明，
+     叠在任意底色上都成立，不需要为两套主题各配一份。 */
+  --tape-a: light-dark(rgba(247, 184, 205, 0.72), rgba(229, 154, 182, 0.34));
+  --tape-b: light-dark(rgba(143, 196, 228, 0.68), rgba(143, 196, 228, 0.3));
+  --tape-c: light-dark(rgba(185, 178, 221, 0.66), rgba(195, 188, 230, 0.3));
+  --stitch: light-dark(rgba(70, 80, 107, 0.24), rgba(230, 233, 242, 0.22));
+  --notebook-line: light-dark(rgba(91, 147, 189, 0.13), rgba(143, 196, 228, 0.1));
+  --sticker-shadow: light-dark(rgba(70, 80, 107, 0.16), rgba(0, 0, 0, 0.45));
+
+  /* ---------- 程序化背景（canvas 画的那张天） ----------
+     这些值最后会进 canvas，而 canvas 读不懂 light-dark() 的原文，
+     必须经 core/token 的 readColor 解析 —— 所以这里每一个都必须是真颜色，
+     不能写渐变或别的表达式。
+
+     亮色不是"白天的夜"，是**黎明**：淡空色压到薰衣草再到樱粉，
+     远山用同一族的三个颜色，避免出现和纸面打架的灰。 */
+  --bg-sky-top: light-dark(#e9f1fb, #151827);
+  --bg-sky-mid: light-dark(#f2ecf8, #12141f);
+  --bg-sky-low: light-dark(#fdeff5, #0d0f19);
+  --bg-hill-1: light-dark(rgba(143, 196, 228, 0.3), rgba(20, 26, 42, 0.9));
+  --bg-hill-2: light-dark(rgba(185, 178, 221, 0.28), rgba(14, 19, 32, 0.95));
+  --bg-hill-3: light-dark(rgba(247, 184, 205, 0.26), rgba(9, 13, 23, 1));
+  --bg-grass: light-dark(rgba(91, 147, 189, 0.26), rgba(6, 9, 16, 0.98));
+  --bg-star: light-dark(rgba(91, 147, 189, 0.5), rgba(232, 238, 255, 1));
+  --bg-moon: light-dark(rgba(255, 250, 240, 0.95), rgba(240, 244, 255, 0.9));
+  --bg-glow: light-dark(rgba(247, 184, 205, 0.55), rgba(214, 226, 255, 0.24));
+
+  /* ---------- 功能色 ---------- */
+  --ok: light-dark(#4f9470, #7fbf9b);
+  --warn: light-dark(#b8863a, #e0b45c);
+  --focus: var(--seal);
+
+  /* ---------- 阴影 ----------
+     影子的颜色单独抽出来，因为 light-dark() 只能包住颜色本身，
+     包不住整条 box-shadow（里面有偏移和模糊半径）。
+     浅色影子偏蓝不偏灰，才像纸压在白桌上，而不是掉进灰坑。 */
+  --shade-1: light-dark(rgba(70, 80, 107, 0.05), rgba(0, 0, 0, 0.35));
+  --shade-2: light-dark(rgba(70, 80, 107, 0.1), rgba(0, 0, 0, 0.4));
+  --shade-3: light-dark(rgba(70, 80, 107, 0.16), rgba(0, 0, 0, 0.48));
+
+  --shadow-1: 0 1px 2px var(--shade-1), 0 2px 10px var(--shade-1);
+  --shadow-2: 0 4px 12px var(--shade-1), 0 14px 34px var(--shade-2);
+  --shadow-3: 0 10px 24px var(--shade-2), 0 30px 60px var(--shade-3);
+
+  /* 卡片面。旧版注释说"纸是实心的，不做玻璃"，这条依然成立：
+     手帳的白纸不需要毛玻璃，那是软件界面的语言。 */
+  --glass: var(--paper-2);
+  --glass-line: var(--line);
+
+  /* ---------- 字体 ----------
+     手帳的标题应该在"圆体"和"楷体"之间二选一：
+     前者像印刷的贴纸标题，后者像手写。两样都排在栈里，
+     哪个系统有就用哪个，都没有才退回黑体。 */
+  --font-display: "Yuanti SC", "Hiragino Maru Gothic ProN", "Kaiti SC", "STKaiti", "KaiTi",
+    "楷体", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  /* 正文换成衬线（宋体族）。
+     屏幕上的黑体更锐利，但衬线读起来像**印出来的**——
+     这次整体转向手帳/印刷品的气质，正文是第一块基石。
+     代价是小字没那么锐，所以行高从 1.7 提到 1.75 补偿。
+     顺序有讲究：先找思源宋体这类屏显优化过的，最后才落到 SimSun。 */
+  --font-body: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", "宋体",
+    Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+  /* 手写批注：日期、便利贴上的字、胶带旁的标注 */
+  --font-hand: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "Yuanti SC", "PingFang SC", cursive;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.85rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.18rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2.05rem;
+  --fs-3xl: 3rem;
+  --fs-4xl: 4.2rem;      /* 比旧版收一点：圆体比楷体占宽，4.4rem 会顶破容器 */
+
+  --lh-tight: 1.2;
+  /* 1.75 而不是 1.7：正文换了衬线之后，小字在屏幕上没那么锐利，
+     多给一点行距能把可读性补回来。衬线 + 大行距 = 书页的读感。 */
+  --lh-base: 1.75;
+  --lh-loose: 2;
+  /* 大字号要单独一套行高。
+     把 3rem 的标题和 1rem 的正文都按 1.2 排，标题会显得松散 ——
+     字号越大，行与行之间的空隙在视觉上越宽，所以行高必须跟着收。
+     这也是"看起来是设计过的"和"看起来只是把正文放大"的分界。 */
+  --lh-display: 1.04;   /* 首屏大标题 */
+  --lh-heading: 1.28;   /* 中小标题、卡片标题 */
+
+  --tracking-wide: 0.08em;
+  --tracking-wider: 0.18em;
+
+  /* ---------- 间距（8 的倍数，4 为半档） ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+
+  /* ---------- 圆角 ----------
+     手帳的圆角比旧版大一档：纸片、贴纸、胶带都是软边的，
+     6px 的直角卡片会立刻把气质拉回"后台管理系统"。 */
+  --radius-1: 10px;
+  --radius-2: 16px;
+  --radius-3: 22px;
+  --radius-4: 28px;
+  --radius-pill: 999px;
+  /* 旧代码里 13 处在用 --radius-full，但从来没定义过，
+     那些声明一直在计算时静默失效（圆角掉回 0）。
+     这里补上，并保留 --radius-pill 作为别名。 */
+  --radius-full: 999px;
+
+  /* ---------- 动效 ---------- */
+  --t-fast: 140ms;
+  --t-base: 240ms;
+  --t-slow: 420ms;
+  --t-lazy: 900ms;       /* 慢动作：加载页、场景切换 */
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-damp: cubic-bezier(0.4, 0.14, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* 同样是一直在用、从来没定义过的令牌 */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ---------- 层次 ---------- */
+  --z-bg: 0;
+  --z-content: 1;
+  --z-topbar: 40;
+  --z-menu: 50;          /* 顶栏下拉：要在 topbar 之上 */
+  --z-overlay: 60;
+  --z-command: 75;       /* 命令面板：盖住所有覆盖层，但别盖住提示 */
+  --z-toast: 80;
+
+  /* ---------- 安全区 ---------- */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+/* 用户明确选了主题时，把 color-scheme 钉死，
+   light-dark() 自然跟着走 —— 不需要再重声明一遍颜色。
+   这里必须放在 :root 之后：两条选择器优先级相同的话，
+   后写的赢。 */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* ---------- 颗粒强度 ----------
+   唯一一个不是颜色的主题相关令牌，light-dark() 管不到它。
+   旧的三段式写法只剩这一处，改动时记得三处一起改。 */
+:root {
+  --grain-opacity: 0.045;
+}
+:root[data-theme='dark'] {
+  --grain-opacity: 0.07;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --grain-opacity: 0.07;
+  }
+}
+:root[data-theme='light'] {
+  --grain-opacity: 0.045;
+}
