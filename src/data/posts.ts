@@ -25,9 +25,35 @@ export interface Post {
   tags: string[];
   /** 正文，Markdown 子集 */
   body: string;
+  /** 后端文章 id；有值才有评论区 */
+  remoteId?: number;
 }
 
-export const posts: readonly Post[] = [
+import { fetchPublishedArticles } from '@/core/api';
+
+/** 把后端已发布文章合并进本地文章数组（去重：slug 相同视为同一篇） */
+export async function loadRemotePosts(): Promise<number> {
+  try {
+    const remote = await fetchPublishedArticles();
+    let added = 0;
+    for (const a of remote) {
+      if (!a.slug || posts.some((p) => p.slug === a.slug)) continue;
+      posts.push({
+        slug: a.slug,
+        title: a.name,
+        summary: a.description ?? '',
+        date: new Date(Number(a.publishedAt ?? a.createTime)).toISOString().slice(0, 10),
+        tags: (a.tags ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+        body: a.content ?? '',
+      });
+      added += 1;
+    }
+    return added;
+  } catch {
+    return 0;
+  }
+}
+export const posts: Post[] = [
   {
     slug: 'web-audio-generative-music',
     title: '用 Web Audio 现场作曲：不存一个音频文件的音乐厅',

@@ -345,3 +345,157 @@
   color: var(--ink-3);
   white-space: nowrap;
 }
+
+/* ---------------- 二次元登录浮层 ---------------- */
+.guestbook__login {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-2);
+  background: color-mix(in srgb, var(--sun) 8%, var(--paper-2));
+}
+
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.login-card {
+  position: relative;
+  width: min(92vw, 400px);
+  padding: var(--sp-8) var(--sp-8) var(--sp-7);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-3);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--ink) 25%, transparent);
+  transform: rotate(-1.2deg);
+  animation: login-in var(--t-base) var(--ease-out) both;
+}
+
+.login-card::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid color-mix(in srgb, var(--red) 35%, transparent);
+  border-radius: calc(var(--radius-3) - 6px);
+  pointer-events: none;
+}
+
+@keyframes login-in {
+  from { opacity: 0; transform: rotate(-3deg) translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: rotate(-1.2deg) translateY(0) scale(1); }
+}
+
+.login-card__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--fs-xl);
+  color: var(--ink);
+  letter-spacing: 0.06em;
+}
+
+.login-card__whisper {
+  margin: var(--sp-2) 0 var(--sp-5);
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+}
+
+.login-tabs {
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.login-tab {
+  padding: var(--sp-1) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.login-tab[aria-selected='true'] {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff8f0;
+}
+
+.login-fields {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.login-field {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+
+.login-field:focus {
+  outline: 2px solid color-mix(in srgb, var(--sun) 70%, transparent);
+  border-color: var(--sun);
+}
+
+.login-hint {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--red);
+}
+
+.login-submit {
+  padding: var(--sp-3) var(--sp-5);
+  border: none;
+  border-radius: var(--radius-2);
+  background: var(--red);
+  color: #fff8f0;
+  font-family: var(--font-title);
+  font-size: var(--fs-base);
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--red) 30%, transparent);
+}
+
+.login-submit:disabled { opacity: 0.55; cursor: wait; }
+
+.login-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.login-close:hover { color: var(--red); }
+/* ---------------- 评论 ---------------- */
+.comments { margin-top: var(--sp-7); border-top: 1px dashed var(--line); padding-top: var(--sp-5); }
+.comments__title { font-family: var(--font-title); font-size: var(--fs-lg); letter-spacing: 0.06em; }
+.comments__list { display: grid; gap: var(--sp-3); margin: var(--sp-4) 0; }
+.comments__empty { color: var(--ink-3); font-size: var(--fs-sm); }
+.comment { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-2); padding: var(--sp-3) var(--sp-4); }
+.comment__head { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-2); }
+.comment__name { font-weight: 600; color: var(--ink); }
+.comment__time { font-size: var(--fs-xs); color: var(--ink-3); }
+.comment__text { margin: 0; font-size: var(--fs-sm); line-height: 1.7; }
+.comments__form { display: grid; gap: var(--sp-3); }
+
+/* ---------------- 写文章浮层 ---------------- */
+.write-card { width: min(94vw, 680px); }
+.write-field--area { min-height: 260px; resize: vertical; font-family: var(--font-mono, monospace); }

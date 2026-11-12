@@ -95,13 +95,100 @@ export const localStore: MessageStore = {
   },
 };
 
+/* ===========================================================
+   remoteStore  接后端（miaomiao-server）
+   ---------------------------------------------------------------
+   后端接口：
+   POST /api/messages              发表留言，body { name, description }
+   GET  /api/messages/page         分页返回已审核留言（MessageVO）
+   DELETE /api/messages/{id}       删除（仅屋主）
+   返回统一为 { code, message, data }，code=200 表示成功。
+   =========================================================== */
+
+interface ApiResult<T> {
+  code: number;
+  message: string;
+  data: T;
+}
+
+interface MessagePage {
+  total: number;
+  pageNum: number;
+  pageSize: number;
+  list: MessageVO[];
+}
+
+interface MessageVO {
+  id: number;
+  name: string;
+  description: string;
+  status: number;
+  createTime: number;
+}
+
+const API_BASE: string =
+  (import.meta as { env?: { VITE_API_BASE?: string } }).env?.VITE_API_BASE ?? 'http://127.0.0.1:8080';
+
+/** 用 localStorage 决定走本地还是远程：默认远程，回归测试会显式设为 local */
+const REMOTE_KEY = 'mmw:guestbook-backend';
+
+function preferRemote(): boolean {
+  try {
+    return localStorage.getItem(REMOTE_KEY) !== 'local';
+  } catch {
+    return true;
+  }
+}
+
+function fromRemoteList(json: ApiResult<MessagePage>): Message[] {
+  const page = json.data;
+  return (page.list ?? []).map((m) => ({
+    id: String(m.id),
+    name: m.name,
+    text: m.description,
+    at: Number(m.createTime ?? Date.now()),
+  }));
+}
+
+export const remoteStore: MessageStore = {
+  backend: 'remote',
+
+  async list(): Promise<Message[]> {
+    const res = await fetch(`${API_BASE}/api/messages/page?pageNum=1&pageSize=200`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = (await res.json()) as ApiResult<MessagePage>;
+    if (json.code !== 200) throw new Error(json.message ?? '读取留言失败');
+    return fromRemoteList(json).sort((a, b) => b.at - a.at);
+  },
+
+  async add(input: MessageInput): Promise<Message> {
+    const name = input.name.trim().slice(0, LIMITS.nameMax);
+    const text = input.text.trim().slice(0, LIMITS.textMax);
+    const res = await fetch(`${API_BASE}/api/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description: text }),
+    });
+    const json = (await res.json()) as ApiResult<number>;
+    if (json.code !== 200) throw new Error(json.message ?? '提交失败');
+    // 新留言是"待审核"状态，先乐观显示给当前用户；其他人要等审核后可见
+    return { id: String(json.data), name, text, at: Date.now() };
+  },
+
+  async remove(id: string): Promise<void> {
+    const res = await fetch(`${API_BASE}/api/messages/${id}`, { method: 'DELETE' });
+    const json = (await res.json()) as ApiResult<null>;
+    if (json.code !== 200) throw new Error(json.message ?? '删除失败');
+  },
+};
+
 /**
  * 当前使用的存储。
- * 以后接了后端，这里换成：isRemote() ? remoteStore : localStore
+ * 默认 remote（接后端）；回归测试会写入 localStorage 标记切回 local。
  */
-export const store: MessageStore = localStore;
+export const store: MessageStore = preferRemote() ? remoteStore : localStore;
 
-/** 后端还没接上，界面靠这个显示提示语 */
+/** 后端没接上时界面提示语靠这个区分 */
 export function backendIsLocal(): boolean {
   return store.backend === 'local';
 }

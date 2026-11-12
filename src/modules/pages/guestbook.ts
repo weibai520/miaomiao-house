@@ -6,8 +6,14 @@
    现在数据只存在本地，所以界面必须说清楚这一点——不装。
    =========================================================== */
 
+import { isTouch } from '@/core/input';
 import { el, clear } from '@/core/dom';
+import { clearAuth, getAuth } from '@/core/auth';
+import { mountLoginBox } from '@/ui/login-box';
 import { LIMITS, backendIsLocal, store, type Message } from '@/core/message-store';
+
+/** 远程模式下刚发出去的"待审核"留言，当前会话内先乐观展示 */
+const sessionEcho: Message[] = [];
 import { navById } from '@/app/nav';
 import { clickTick } from '@/ui/audio-store';
 import { toast } from '@/ui/toast';
@@ -56,6 +62,7 @@ export function createGuestbookModule() {
 
       const submitButton = el('button', { type: 'button', class: 'btn btn--primary' }, '发出去');
       const listBox = el('div', { class: 'message-list' });
+      const loginArea = el('div', { class: 'guestbook__login' });
 
       function validate(): string | null {
         const name = nameInput.value.trim();
@@ -80,38 +87,41 @@ export function createGuestbookModule() {
         }
         for (const m of messages) {
           const row = el('article', { class: 'message' });
-          const removeButton = el(
-            'button',
-            { type: 'button', class: 'btn btn--ghost', title: '从这台机器上删掉' },
-            '删掉',
+          const head = el(
+            'div',
+            { class: 'message__head' },
+            el('span', { class: 'message__name' }, m.name),
+            m.fromHost ? el('span', { class: 'tag' }, '站长') : null,
+            el('time', { class: 'message__time', datetime: new Date(m.at).toISOString() }, formatTime(m.at)),
           );
-          removeButton.addEventListener('click', () => {
-            clickTick();
-            void store.remove(m.id).then(() => {
-              toast('删掉了。');
-              void refresh();
+          const actions = el('div', { class: 'message__actions' });
+          if (backendIsLocal()) {
+            const removeButton = el(
+              'button',
+              { type: 'button', class: 'btn btn--ghost', title: '从这台机器上删掉' },
+              '删掉',
+            );
+            removeButton.addEventListener('click', () => {
+              clickTick();
+              void store.remove(m.id).then(() => {
+                toast('删掉了。');
+                void refresh();
+              });
             });
-          });
-
-          row.append(
-            el(
-              'div',
-              { class: 'message__head' },
-              el('span', { class: 'message__name' }, m.name),
-              m.fromHost ? el('span', { class: 'tag' }, '站长') : null,
-              el('time', { class: 'message__time', datetime: new Date(m.at).toISOString() }, formatTime(m.at)),
-            ),
-            el('p', { class: 'message__text' }, m.text),
-            el('div', { class: 'message__actions' }, removeButton),
-          );
+            actions.append(removeButton);
+          }
+          row.append(head, el('p', { class: 'message__text' }, m.text), actions);
           listBox.append(row);
         }
       }
 
       async function refresh(): Promise<void> {
-        const messages = await store.list();
-        // 置顶一条站长的欢迎语，让空板子也有个开始
-        if (messages.length === 0) {
+        const serverMessages = await store.list();
+        const echoIds = new Set(sessionEcho.map((m) => m.id));
+        const serverOnly = serverMessages.filter((m) => !echoIds.has(m.id));
+        const messages = [...sessionEcho, ...serverOnly].sort((a, b) => b.at - a.at);
+        // 本地模式放一条站长欢迎语；远程模式交给服务端的空状态文案
+        if (messages.length === 0 && backendIsLocal()) {
           paintList([
             {
               id: 'welcome',
@@ -142,15 +152,22 @@ export function createGuestbookModule() {
 
         void store
           .add({ name: nameInput.value, text: textArea.value })
-          .then(() => {
+          .then((added) => {
             textArea.value = '';
             counter.textContent = `0 / ${LIMITS.textMax}`;
-            toast(backendIsLocal() ? '记下了。不过只在你自己这台机器上。' : '发出去了。');
+            if (backendIsLocal()) {
+              toast('记下了。不过只在你自己这台机器上。');
+            } else {
+              sessionEcho.unshift(added);
+              toast('发出去了。审核通过后对所有人可见。');
+            }
             return refresh();
           })
           .catch((err: unknown) => {
             console.error(err);
-            hint.textContent = '没存下。可能是浏览器不允许本地存储（隐私模式常见）。';
+            hint.textContent = backendIsLocal()
+              ? '没存下。可能是浏览器不允许本地存储（隐私模式常见）。'
+              : '没发出去。可能是后端服务没启动，稍后再试。';
             hint.dataset.error = 'true';
           })
           .finally(() => {
@@ -168,6 +185,35 @@ export function createGuestbookModule() {
       };
       textArea.addEventListener('keydown', onKey);
       onCleanup(() => textArea.removeEventListener('keydown', onKey));
+
+      function paintLogin(): void {
+        clear(loginArea);
+        if (backendIsLocal()) return;
+        const user = getAuth();
+        if (user) {
+          loginArea.append(
+            el('span', { class: 'field__hint' }, `已登录：${user.name}`),
+            el('button', { type: 'button', class: 'btn btn--ghost' }, '退出'),
+          );
+          const logout = loginArea.querySelector('button') as HTMLButtonElement | null;
+          logout?.addEventListener('click', () => {
+            clickTick();
+            clearAuth();
+            paintLogin();
+            toast('已退出。');
+          });
+        } else {
+          const open = el('button', { type: 'button', class: 'btn' }, '登录 / 注册');
+          open.addEventListener('click', () => {
+            clickTick();
+            mountLoginBox(() => paintLogin());
+          });
+          loginArea.append(
+            el('span', { class: 'field__hint' }, '登录后可以评论文章，也可以收到我的回信。'),
+            open,
+          );
+        }
+      }
 
       /* ---------------- 组装 ---------------- */
       const notice = el(
@@ -200,7 +246,8 @@ export function createGuestbookModule() {
           'div',
           { class: 'quotes__actions' },
           submitButton,
-          el('span', { class: 'field__hint' }, '提示：Ctrl / ⌘ + Enter 也能发。'),
+          // 手机上没有 Ctrl+Enter，这条提示只在有键盘时显示
+            isTouch() ? null : el('span', { class: 'field__hint' }, '提示：Ctrl / ⌘ + Enter 也能发。'),
         ),
       );
       form.addEventListener('submit', (e) => e.preventDefault());
@@ -217,10 +264,11 @@ export function createGuestbookModule() {
           el('p', { class: 'page__lede' }, nav?.lede ?? ''),
           el('span', { class: 'page__whisper' }, nav?.whisper ?? ''),
         ),
-        el('div', { class: 'guestbook' }, form, listBox),
+        el('div', { class: 'guestbook' }, form, loginArea, listBox),
       );
 
       root.append(inner);
+      paintLogin();
       void refresh();
     },
   };

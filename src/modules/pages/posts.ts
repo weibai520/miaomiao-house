@@ -10,7 +10,11 @@
    =========================================================== */
 
 import { el, clear } from '@/core/dom';
-import { postBySlug, postTags, postsSorted, readingMinutes, type Post } from '@/data/posts';
+import { loadRemotePosts, postBySlug, postTags, postsSorted, readingMinutes, type Post } from '@/data/posts';
+import { getAuth } from '@/core/auth';
+import { fetchCommentTree, submitComment, type CommentNode } from '@/core/article-api';
+import { mountLoginBox } from '@/ui/login-box';
+import { mountWriteBox } from '@/ui/write-box';
 import { navById } from '@/app/nav';
 import { routerRef } from '@/app/router-ref';
 import { renderMarkdown } from '@/ui/markdown';
@@ -58,6 +62,18 @@ export function createPostsModule() {
           el('span', { class: 'page__whisper' }, nav?.whisper ?? ''),
           el('div', { class: 'page__count' }, `共 ${postsSorted().length} 篇 · 按时间倒序`),
         );
+
+        const user = getAuth();
+        if (user?.role === 1) {
+          const writeBtn = el('button', { type: 'button', class: 'btn btn--primary' }, '写一篇');
+          writeBtn.addEventListener('click', () => {
+            clickTick();
+            mountWriteBox(() => {
+              void loadRemotePosts().then(() => paintList());
+            });
+          });
+          head.append(writeBtn);
+        }
 
         /* 标签筛选 */
         const tagBox = el('div', { class: 'quotes__tags', role: 'group', 'aria-label': '按标签筛选' });
@@ -185,6 +201,72 @@ export function createPostsModule() {
         }
       }
 
+      function paintCommentTree(nodes: CommentNode[], depth: number, container: HTMLElement): void {
+        for (const n of nodes) {
+          const row = el('article', { class: 'comment', style: `margin-left:${Math.min(depth, 4) * 18}px` });
+          row.append(
+            el('div', { class: 'comment__head' }, el('span', { class: 'comment__name' }, n.name), el('time', { class: 'comment__time' }, new Date(Number(n.createTime)).toLocaleString())),
+            el('p', { class: 'comment__text' }, n.description),
+          );
+          container.append(row);
+          if (n.children?.length) paintCommentTree(n.children, depth + 1, container);
+        }
+      }
+
+      function buildComments(articleId: number): HTMLElement {
+        const box = el('section', { class: 'comments' });
+        box.append(el('h2', { class: 'comments__title' }, '评论'));
+        const list = el('div', { class: 'comments__list' });
+        const form = el('div', { class: 'comments__form' });
+        box.append(list, form);
+
+        async function refreshComments(): Promise<void> {
+          try {
+            const tree = await fetchCommentTree(articleId);
+            clear(list);
+            if (tree.length === 0) list.append(el('p', { class: 'comments__empty' }, '还没有评论，来当第一个。'));
+            else paintCommentTree(tree, 0, list);
+          } catch {
+            clear(list);
+            list.append(el('p', { class: 'comments__empty' }, '评论加载失败。'));
+          }
+        }
+
+        function paintForm(): void {
+          clear(form);
+          const user = getAuth();
+          if (!user) {
+            const b = el('button', { type: 'button', class: 'btn' }, '登录后评论');
+            b.addEventListener('click', () => { clickTick(); mountLoginBox(() => paintForm()); });
+            form.append(b);
+            return;
+          }
+          const area = el('textarea', { class: 'login-field write-field--area', maxlength: '1000', placeholder: '说点什么' });
+          const send = el('button', { type: 'button', class: 'btn btn--primary' }, '发出去');
+          const hint = el('p', { class: 'login-hint' });
+          send.addEventListener('click', () => {
+            clickTick();
+            const text = area.value.trim();
+            if (!text) { hint.textContent = '还没写内容。'; return; }
+            send.disabled = true;
+            send.textContent = '发送中';
+            void submitComment(articleId, text, null)
+              .then(() => {
+                area.value = '';
+                hint.textContent = '已提交，审核通过后会显示出来。';
+                void refreshComments();
+              })
+              .catch((err: unknown) => { hint.textContent = err instanceof Error ? err.message : '评论失败'; })
+              .finally(() => { send.disabled = false; send.textContent = '发出去'; });
+          });
+          form.append(area, send, hint);
+        }
+
+        paintForm();
+        void refreshComments();
+        return box;
+      }
+
       /* ---------------- 详情 ---------------- */
       function paintArticle(post: Post): void {
         clear(host);
@@ -255,12 +337,19 @@ export function createPostsModule() {
           pager.append(b);
         }
 
+        const rightCol = el('div', null);
+        rightCol.append(article);
+        if (post.remoteId != null) {
+          rightCol.append(buildComments(post.remoteId));
+        }
+        rightCol.append(pager);
+
         host.append(
           el(
             'div',
             { class: 'page__split' },
             el('aside', { class: 'page__aside' }, backButton, toc),
-            el('div', null, article, pager),
+            rightCol,
           ),
         );
 
@@ -284,6 +373,11 @@ export function createPostsModule() {
       }
 
       paint();
+
+      // 本地文章先渲染，后端已发布文章异步合入后自动刷新列表
+      void loadRemotePosts().then((added) => {
+        if (added > 0) paint();
+      });
 
       // 房间常驻，子路由要自己监听
       const onHash = (): void => {
