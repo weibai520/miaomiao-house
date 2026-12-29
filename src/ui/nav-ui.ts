@@ -16,6 +16,8 @@ import { getThemeChoice, cycleTheme } from '@/core/store';
 import { clickTick, hoverTick, isMuted, onMuteChange, toggleMute } from '@/ui/audio-store';
 import { createMiniPlayer } from '@/ui/mini-player';
 import { toast } from '@/ui/toast';
+import { getAuth } from '@/core/auth';
+import { mountLoginBox } from '@/ui/login-box';
 
 export interface NavBarOptions {
   onSelect: (id: RouteId) => void;
@@ -77,6 +79,18 @@ export function createNavBar(opts: NavBarOptions): NavBar {
     mainList.append(el('li', null, a));
   }
 
+  /* ---------------- 主题切换挂载点 ----------------
+     这里只放一个空容器，菜单 DOM 由 public/theme-switch.js 生成。
+
+     为什么不在 TS 里直接建菜单：
+     主题列表、偏好读写、重定向规则都在 public/theme-pref.js 里，
+     而那份脚本必须**在首帧之前**同步执行（否则会先闪一帧错误主题）。
+     它不能依赖这个模块（模块是异步的），所以挂载方向反过来 ——
+     它去 DOM 里找挂载点，而不是这里去调它。
+
+     两个主题共用同一套切换实现，外观靠 CSS 变量分叉，不维护两份。 */
+  mainList.append(el('li', { class: 'topbar__theme-slot' }, el('div', { 'data-theme-switch': '' })));
+
   /* ---------------- 小屋：收成一个入口，展开再选 ---------------- */
   const houseButton = el('button', {
     type: 'button',
@@ -121,6 +135,27 @@ export function createNavBar(opts: NavBarOptions): NavBar {
   });
 
   /* ---------------- 右侧动作 ---------------- */
+  /* 全站登录入口：不用先点进留言板，在任意页面都能登录 / 注册 / 退出 */
+  const loginLabel = el('span', { class: 'topbar__action-label' });
+  const loginButton = el(
+    'button',
+    { type: 'button', class: 'topbar__action', 'aria-label': '登录或注册' },
+    el('span', { 'aria-hidden': 'true' }, '登'),
+    loginLabel,
+  );
+  const paintLogin = (): void => {
+    const user = getAuth();
+    loginLabel.textContent = user ? user.name : '登录';
+    loginButton.title = user ? `已登录：${user.name}（点击可退出）` : '登录 / 注册';
+  };
+  paintLogin();
+  loginButton.addEventListener('click', () => {
+    clickTick();
+    mountLoginBox(() => paintLogin());
+  });
+  const onAuthChange = (): void => paintLogin();
+  window.addEventListener('mmw-auth-change', onAuthChange);
+
   const searchButton = el(
     'button',
     { type: 'button', class: 'topbar__action', 'aria-label': '搜索（Ctrl 或 ⌘ + K）' },
@@ -212,6 +247,7 @@ export function createNavBar(opts: NavBarOptions): NavBar {
         'div',
         { class: 'topbar__actions' },
         miniPlayer.el,
+        loginButton,
         searchButton,
         muteButton,
         themeButton,
@@ -288,10 +324,30 @@ export function createNavBar(opts: NavBarOptions): NavBar {
         footerWhisper,
         el('span', { class: 'sitefooter__note' }, '纯静态站点 · 没有后端 · 没有音频文件'),
       ),
+      /* 背景鲸鱼娘的署名。不是客套，是许可证的硬性要求：
+         角色原型「溟月」by 上善无形，以 CC BY-NC-SA 4.0 开放二创；
+         女仆装版 by ZipZipPipe，遵守同一协议。
+         删掉这一行就等于违反授权，所以别删。 */
+      el(
+        'p',
+        { class: 'sitefooter__credit' },
+        '背景：女仆装鲸鱼娘 by ZipZipPipe ｜ 原型「溟月」by 上善无形 ｜ ',
+        el(
+          'a',
+          {
+            href: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh',
+            target: '_blank',
+            rel: 'noopener noreferrer license',
+            class: 'sitefooter__credit-link',
+          },
+          'CC BY-NC-SA 4.0',
+        ),
+      ),
     ),
   );
 
   const destroy = (): void => {
+    window.removeEventListener('mmw-auth-change', onAuthChange);
     document.removeEventListener('click', onDocClick);
     document.removeEventListener('keydown', onKey);
     miniPlayer.destroy();

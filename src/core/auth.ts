@@ -15,12 +15,22 @@ export function getAuth(): AuthUser | null {
   return load<AuthUser | null>(KEY, null);
 }
 
+function notifyAuthChange(): void {
+  try {
+    window.dispatchEvent(new Event('mmw-auth-change'));
+  } catch {
+    /* 非浏览器环境忽略 */
+  }
+}
+
 export function saveAuth(user: AuthUser): void {
   save(KEY, user);
+  notifyAuthChange();
 }
 
 export function clearAuth(): void {
   remove(KEY);
+  notifyAuthChange();
 }
 
 export function authHeaders(): Record<string, string> {
