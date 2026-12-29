@@ -64,7 +64,7 @@ jobs:
         run: npm run build
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/
-          VITE_API_BASE: https://e1991712c3ce7766-223-160-217-35.serveousercontent.com
+          VITE_API_BASE: https://e49f6aab318a139a-223-160-217-35.serveousercontent.com
 
       - name: 配置 Pages
         uses: actions/configure-pages@v5
