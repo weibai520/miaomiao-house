@@ -499,3 +499,13 @@
 /* ---------------- 写文章浮层 ---------------- */
 .write-card { width: min(94vw, 680px); }
 .write-field--area { min-height: 260px; resize: vertical; font-family: var(--font-mono, monospace); }
+/* ---------------- 内容审核浮层 ---------------- */
+.moderation-card { width: min(94vw, 760px); max-height: 84vh; overflow-y: auto; transform: none; animation: none; }
+.moderation-heading { margin: var(--sp-4) 0 var(--sp-2); font-family: var(--font-title); font-size: var(--fs-lg); color: var(--ink); }
+.moderation-section { display: grid; gap: var(--sp-2); }
+.moderation-item { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--paper); }
+.moderation-info { display: grid; gap: 4px; min-width: 0; }
+.moderation-name { font-weight: 600; color: var(--ink); }
+.moderation-desc { font-size: var(--fs-sm); color: var(--ink-2); word-break: break-all; }
+.moderation-actions { display: flex; gap: var(--sp-2); flex-shrink: 0; }
+.moderation-empty { margin: 0; color: var(--ink-3); font-size: var(--fs-sm); }

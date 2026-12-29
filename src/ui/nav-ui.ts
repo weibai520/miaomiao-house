@@ -18,6 +18,7 @@ import { createMiniPlayer } from '@/ui/mini-player';
 import { toast } from '@/ui/toast';
 import { getAuth } from '@/core/auth';
 import { mountLoginBox } from '@/ui/login-box';
+import { mountModerationBox } from '@/ui/moderation-box';
 
 export interface NavBarOptions {
   onSelect: (id: RouteId) => void;
@@ -136,6 +137,18 @@ export function createNavBar(opts: NavBarOptions): NavBar {
 
   /* ---------------- 右侧动作 ---------------- */
   /* 全站登录入口：不用先点进留言板，在任意页面都能登录 / 注册 / 退出 */
+  const moderationButton = el(
+    'button',
+    { type: 'button', class: 'topbar__action', 'aria-label': '内容审核' },
+    el('span', { 'aria-hidden': 'true' }, '审'),
+    el('span', { class: 'topbar__action-label' }, '审核'),
+  );
+  moderationButton.hidden = true;
+  moderationButton.addEventListener('click', () => {
+    clickTick();
+    mountModerationBox();
+  });
+
   const loginLabel = el('span', { class: 'topbar__action-label' });
   const loginButton = el(
     'button',
@@ -147,6 +160,7 @@ export function createNavBar(opts: NavBarOptions): NavBar {
     const user = getAuth();
     loginLabel.textContent = user ? user.name : '登录';
     loginButton.title = user ? `已登录：${user.name}（点击可退出）` : '登录 / 注册';
+    moderationButton.hidden = !(user && user.role === 1);
   };
   paintLogin();
   loginButton.addEventListener('click', () => {
@@ -247,6 +261,7 @@ export function createNavBar(opts: NavBarOptions): NavBar {
         'div',
         { class: 'topbar__actions' },
         miniPlayer.el,
+        moderationButton,
         loginButton,
         searchButton,
         muteButton,
